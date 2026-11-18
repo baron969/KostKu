@@ -32,6 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# local agent tooling
+/.opencode/
+
+# generated Prisma Client
+/src/generated/
+
+# local build output captured for review
+/build.log
 
 # vercel
 .vercel
