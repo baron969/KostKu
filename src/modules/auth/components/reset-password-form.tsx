@@ -101,7 +101,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         Tautan sudah tidak berlaku?{" "}
         <Link
           href="/forgot-password"
-          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
         >
           Minta tautan baru
         </Link>

@@ -35,15 +35,15 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 active:bg-primary/95",
+    "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover",
   secondary:
-    "bg-secondary text-secondary-foreground hover:bg-secondary/70 active:bg-secondary/80",
+    "border border-border bg-paper text-foreground shadow-xs hover:bg-wall active:bg-wall",
   outline:
-    "border border-border-strong bg-surface text-foreground hover:bg-accent active:bg-accent/80",
+    "border border-border-strong bg-transparent text-foreground hover:bg-accent active:bg-accent/80",
   ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
   danger:
     "bg-danger text-white shadow-xs hover:bg-danger/90 active:bg-danger/95",
-  link: "text-primary underline underline-offset-4 hover:text-primary/80",
+  link: "text-terra-text underline underline-offset-4 hover:text-terra-text/80",
 };
 
 const sizes: Record<ButtonSize, string> = {

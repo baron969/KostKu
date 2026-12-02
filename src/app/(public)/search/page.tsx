@@ -10,6 +10,7 @@ import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { PropertyCard } from "@/components/public/property-card";
+import { Reveal } from "@/components/shared/reveal";
 import { publicPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 import { propertyCardSelect } from "@/modules/public/queries";
@@ -59,17 +60,17 @@ async function SearchControls({
   });
 
   const chip =
-    "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm transition-all duration-200 ease-soft hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
   return (
     <div className="space-y-4">
       <form
         action="/search"
         method="get"
-        className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end"
+        className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end sm:p-5"
       >
         <div>
-          <label htmlFor="search-q" className="text-sm font-medium">
+          <label htmlFor="search-q" className="text-sm font-medium text-foreground">
             Kata kunci
           </label>
           <Input
@@ -78,19 +79,22 @@ async function SearchControls({
             type="search"
             defaultValue={q ?? ""}
             placeholder="Nama kost atau jalan"
-            className="mt-1.5"
+            className="mt-2"
           />
         </div>
 
         <div>
-          <label htmlFor="search-district" className="text-sm font-medium">
+          <label
+            htmlFor="search-district"
+            className="text-sm font-medium text-foreground"
+          >
             Kecamatan
           </label>
           <Select
             id="search-district"
             name="district"
             defaultValue={district ?? ""}
-            className="mt-1.5"
+            className="mt-2"
           >
             <option value="">Semua kecamatan</option>
             {districts.map((item) => (
@@ -106,7 +110,7 @@ async function SearchControls({
         </Button>
       </form>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <nav aria-label="Filter kecamatan" className="flex flex-wrap gap-2">
           <Link
             href={searchHref({ q })}
@@ -144,7 +148,7 @@ async function SearchControls({
         {q || district ? (
           <Link
             href="/search"
-            className="text-sm font-medium text-primary underline underline-offset-4"
+            className="text-sm font-medium text-terra-text underline underline-offset-4 transition-colors hover:text-terra-text/80"
           >
             Reset filter
           </Link>
@@ -192,7 +196,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
         action={
           <Link
             href="/search"
-            className="text-sm font-medium text-primary underline underline-offset-4"
+            className="text-sm font-medium text-terra-text underline underline-offset-4"
           >
             Lihat semua kost
           </Link>
@@ -203,13 +207,17 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="font-mono text-xs text-muted-foreground" role="status">
         Menampilkan {properties.length} kost
         {keyword ? ` untuk “${keyword}”` : ""}.
       </p>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {properties.map((property) => (
-          <PropertyCard key={property.id} property={property} />
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {properties.map((property, index) => (
+          <li key={property.id} className="h-full">
+            <Reveal delay={Math.min(index, 5) * 60} className="h-full">
+              <PropertyCard property={property} />
+            </Reveal>
+          </li>
         ))}
       </ul>
     </div>
@@ -220,7 +228,7 @@ function ControlsSkeleton() {
   return (
     <div role="status" aria-busy="true" className="space-y-4">
       <span className="sr-only">Memuat filter</span>
-      <div className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end">
+      <div className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end sm:p-5">
         <div className="space-y-2">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-10 w-full" />
@@ -245,7 +253,7 @@ function ResultsSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
     >
       <span className="sr-only">Memuat hasil pencarian</span>
       {Array.from({ length: 6 }).map((_, index) => (
@@ -253,7 +261,7 @@ function ResultsSkeleton() {
           key={index}
           className="overflow-hidden rounded-lg border border-border bg-surface"
         >
-          <Skeleton className="aspect-[16/10] w-full rounded-none" />
+          <Skeleton className="aspect-[4/3] w-full rounded-none" />
           <div className="space-y-2 p-5">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-5 w-40" />
@@ -275,10 +283,12 @@ export default function SearchPage({
     <PublicShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Cari Kost di Padang
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+          <p className="flex items-center gap-2 font-mono text-xs text-terra-text">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-terra" />
+            Katalog Kota Padang
+          </p>
+          <h1 className="type-section mt-3 text-primary">Cari Kost di Padang</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
             Cari berdasarkan nama kost, jalan, atau kecamatan.
           </p>
         </div>

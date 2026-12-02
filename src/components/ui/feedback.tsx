@@ -43,7 +43,7 @@ export function Alert({
     <div
       role={resolvedRole}
       className={cn(
-        "flex gap-3 rounded-md border px-3 py-2.5 text-sm",
+        "flex gap-3 rounded-md border px-3.5 py-3 text-sm",
         alertStyles[tone],
         className,
       )}
@@ -55,7 +55,9 @@ export function Alert({
       ) : null}
       <div className="min-w-0 space-y-1">
         {title ? <p className="font-medium">{title}</p> : null}
-        {children ? <div className="text-sm">{children}</div> : null}
+        {children ? (
+          <div className="text-sm leading-relaxed">{children}</div>
+        ) : null}
       </div>
     </div>
   );
@@ -85,25 +87,25 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border-strong/60 bg-surface/50 px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border-strong/50 bg-surface/60 px-6 py-14 text-center",
         className,
       )}
     >
       {icon ? (
         <span
           aria-hidden="true"
-          className="mb-3 flex size-10 items-center justify-center rounded-full bg-surface-muted text-muted-foreground [&_svg]:size-5"
+          className="mb-4 flex size-11 items-center justify-center rounded-full bg-surface-muted text-muted-foreground [&_svg]:size-5"
         >
           {icon}
         </span>
       ) : null}
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description ? (
-        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+        <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">
           {description}
         </p>
       ) : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );
 }
@@ -119,7 +121,10 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse rounded-md bg-surface-muted", className)}
+      className={cn(
+        "animate-pulse rounded-sm bg-surface-muted",
+        className,
+      )}
     />
   );
 }

@@ -3,161 +3,211 @@
 /*
  * KostKU design tokens.
  *
- * Semantic tokens only — components must never use raw hex values. Every
- * foreground/background pair in this file has been measured against WCAG 2.1:
- *   - normal text  >= 4.5:1
+ * Three layers, per `.opencode/skills/design-system`:
+ *   1. Primitive — raw brand values from design.md §4.1, never used directly
+ *      in a component.
+ *   2. Semantic  — purpose aliases (`--surface`, `--primary`, `--border`).
+ *      Components read only this layer, which is what lets light/dark swap.
+ *   3. Component — derived in `@theme inline` as Tailwind utilities.
+ *
+ * Every foreground/background pair below is measured against WCAG 2.1:
+ *   - normal text                >= 4.5:1
  *   - large text / UI boundaries >= 3:1
  *
- * Theme switching is `.dark` class based. A toggle is not wired up yet, so the
- * media query at the bottom of this file opts users with a dark OS preference
- * in automatically; once a toggle ships it can set `.light` to opt back out.
+ * Theme switching is `.dark` class based. No toggle ships yet, so the media
+ * query at the bottom opts users with a dark OS preference in automatically;
+ * `.light` gives a future toggle a way to opt back out.
  */
 
 :root {
   color-scheme: light;
 
-  /* ---- Surfaces ---------------------------------------------------------- */
-  --background: #f8faf9;
-  --foreground: #1f2937;
+  /* ---- Primitive: brand (design.md §4.1) -------------------------------- */
+  /* Deep Aegean blue. 12.2:1 on white — the anchor of the whole palette. */
+  --kostku-blue: #18324c;
+  --kostku-blue-hover: #0f2234;
+  /* Terracotta is an accent, never a status colour. */
+  --kostku-terra: #b4532f;
+  --kostku-terra-text: #a54c2b;
+  /* Peach only ever sits on a dark blue fill. */
+  --kostku-peach: #e9a07f;
+  --kostku-cream: #fbf8f2;
+
+  /* ---- Semantic: surfaces ----------------------------------------------- */
+  /* Limewash wall for public pages; neutral page for dashboards. */
+  --wall: #efe9df;
+  --paper: #f7f2e9;
+  --page: #f8f9fb;
+
+  --background: var(--wall);
+  --foreground: var(--kostku-blue);
 
   --surface: #ffffff;
-  --surface-foreground: #1f2937;
+  --surface-foreground: var(--kostku-blue);
 
   /* Recessed surface for skeletons, wells, and inert regions. */
-  --surface-muted: #f1f5f3;
+  --surface-muted: #f2eee6;
 
   /* Raised surfaces: popovers, menus, modals. */
   --popover: #ffffff;
-  --popover-foreground: #1f2937;
+  --popover-foreground: var(--kostku-blue);
 
-  /* ---- Brand ------------------------------------------------------------- */
-  /* Deep evergreen. 12.04:1 on white — the anchor of the whole palette. */
-  --primary: #123d35;
-  --primary-foreground: #ffffff;
+  /* ---- Semantic: brand -------------------------------------------------- */
+  --primary: var(--kostku-blue);
+  --primary-hover: var(--kostku-blue-hover);
+  --primary-foreground: var(--kostku-cream);
 
-  /* Tint used for selected nav items, soft badges, and highlight panels. */
-  --primary-soft: #e7f1ec;
-  --primary-soft-foreground: #0d2e28;
+  /* Tint for selected nav rows, soft badges, and highlight panels. */
+  --primary-soft: #e6ebf0;
+  --primary-soft-foreground: var(--kostku-blue);
 
-  --secondary: #f1f5f3;
-  --secondary-foreground: #1f2937;
+  --secondary: var(--paper);
+  --secondary-foreground: var(--kostku-blue);
 
-  /* ---- Neutral interaction ---------------------------------------------- */
+  /* ---- Semantic: neutral interaction ------------------------------------ */
   /* Hover/focus fill for ghost + outline controls. */
-  --accent: #eef3f1;
-  --accent-foreground: #123d35;
+  --accent: #ece7dd;
+  --accent-foreground: var(--kostku-blue);
 
-  --muted: #f1f5f3;
-  /* 5.58:1 on --background and 5.31:1 on --surface-muted. */
-  --muted-foreground: #5b6673;
+  --muted: #efeae1;
+  /* 4.70:1 on --wall and 5.67:1 on --surface. */
+  --muted-foreground: #596978;
 
-  /* ---- Status ----------------------------------------------------------- */
-  /* `-foreground` variants are text-safe on light surfaces; the base values
-     are for fills, dots, and icons where 3:1 (UI) is the requirement. */
-  --danger: #dc2626;
-  --danger-foreground: #b91c1c;
-  --danger-soft: #fef2f2;
-  --danger-soft-foreground: #991b1b;
+  /* ---- Semantic: accent ------------------------------------------------- */
+  --terra: var(--kostku-terra);
+  --terra-text: var(--kostku-terra-text);
+  --peach: var(--kostku-peach);
+  --on-primary: var(--kostku-cream);
 
-  --success: #16a34a;
-  --success-foreground: #15803d;
-  --success-soft: #f0fdf4;
-  --success-soft-foreground: #166534;
+  /* ---- Semantic: status (design.md §4.1) -------------------------------- */
+  /* `-foreground` variants are text-safe on light surfaces; base values are
+     for fills, dots, and icons where 3:1 (UI) is the requirement. */
+  --danger: #b33a32;
+  --danger-foreground: #9c322b;
+  --danger-soft: #fbeae8;
+  --danger-soft-foreground: #8c2e27;
 
-  --warning: #d97706;
-  --warning-foreground: #b45309;
-  --warning-soft: #fffbeb;
-  --warning-soft-foreground: #92400e;
+  --success: #247a52;
+  --success-foreground: #1c6142;
+  --success-soft: #e7f2ec;
+  --success-soft-foreground: #1b5c3f;
 
-  --info: #2563eb;
-  --info-foreground: #1d4ed8;
-  --info-soft: #eff6ff;
-  --info-soft-foreground: #1e40af;
+  --warning: #a96816;
+  --warning-foreground: #8a540f;
+  --warning-soft: #fbf0df;
+  --warning-soft-foreground: #7a4a0e;
 
-  /* ---- Lines ------------------------------------------------------------ */
-  /* Decorative separators only. */
-  --border: #e3e8e5;
-  /* Form-control and other meaningful boundaries — 3.13:1 on white (WCAG
+  --info: #2d6488;
+  --info-foreground: #245272;
+  --info-soft: #e8f0f5;
+  --info-soft-foreground: #1f4864;
+
+  /* ---- Semantic: lines -------------------------------------------------- */
+  /* Decorative separators only — the design.md hairline: brand ink at 16%.
+     Because it is translucent it settles onto whichever warm surface is behind
+     it instead of reading as a grey line on cream. */
+  --border: rgb(24 50 76 / 0.16);
+  /* Form-control and other meaningful boundaries — 4.28:1 on white (WCAG
      1.4.11). Never collapse this into --border. */
-  --border-strong: #8a9490;
+  --border-strong: #6f7c8a;
   --input: var(--border-strong);
 
-  /* Focus ring. 12.04:1 on white. */
-  --ring: #123d35;
+  /* Focus ring. 12.2:1 on white. */
+  --ring: var(--kostku-blue);
 
-  /* ---- Shape ------------------------------------------------------------ */
-  /* Single source of truth for corner radii. */
-  --radius: 0.5rem;
+  /* ---- Shape (design.md §4.4) ------------------------------------------- */
+  /* Single source of truth: sm 10, md 12, lg 16, xl 20, 2xl 26. */
+  --radius: 0.75rem;
 
-  /* ---- Elevation -------------------------------------------------------- */
-  /* Tinted with the brand green rather than pure black so shadows read as
-     part of the palette instead of grey noise. Deliberately subtle. */
-  --shadow-xs: 0 1px 2px 0 rgb(18 61 53 / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(18 61 53 / 0.07), 0 1px 2px -1px rgb(18 61 53 / 0.05);
-  --shadow-md: 0 4px 12px -2px rgb(18 61 53 / 0.09), 0 2px 6px -2px rgb(18 61 53 / 0.05);
-  --shadow-lg: 0 12px 32px -8px rgb(18 61 53 / 0.14), 0 4px 12px -4px rgb(18 61 53 / 0.07);
+  /* ---- Elevation (design.md §4.5) --------------------------------------- */
+  /* Tinted with the brand blue rather than pure black so shadows read as part
+     of the palette instead of grey noise. Deliberately subtle. */
+  --shadow-xs: 0 1px 2px 0 rgb(24 50 76 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(24 50 76 / 0.06), 0 1px 2px -1px rgb(24 50 76 / 0.05);
+  --shadow-md: 0 6px 16px -4px rgb(24 50 76 / 0.1), 0 2px 6px -2px rgb(24 50 76 / 0.05);
+  --shadow-lg: 0 16px 40px -12px rgb(24 50 76 / 0.16), 0 6px 16px -6px rgb(24 50 76 / 0.07);
+
+  /* ---- Motion (design.md §9) -------------------------------------------- */
+  /* Declared here as well as in @theme so plain CSS below can read them. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-base: 260ms;
+  --duration-reveal: 800ms;
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: #0e1513;
-  --foreground: #e8edeb;
+  /* Night ink derived from the same blue, so the brand survives the swap. */
+  --wall: #0f1822;
+  --paper: #16222e;
+  --page: #0c141d;
 
-  --surface: #151e1b;
-  --surface-foreground: #e8edeb;
+  --background: var(--wall);
+  --foreground: #ece6db;
 
-  --surface-muted: #1d2724;
+  --surface: #16222e;
+  --surface-foreground: #ece6db;
 
-  --popover: #151e1b;
-  --popover-foreground: #e8edeb;
+  --surface-muted: #1e2c3a;
 
-  /* Lifted and desaturated so white text still clears 4.5:1 (4.91:1). */
-  --primary: #2e7d6e;
-  --primary-foreground: #ffffff;
+  --popover: #16222e;
+  --popover-foreground: #ece6db;
 
-  --primary-soft: #17322c;
-  --primary-soft-foreground: #9fe3d2;
+  /* On dark, the primary action is an off-white from the ramp with dark text;
+     the terracotta accent lives in links and small highlights instead. */
+  --primary: #d3dee7;
+  --primary-hover: #c3d0db;
+  --primary-foreground: #0f1822;
 
-  --secondary: #1d2724;
-  --secondary-foreground: #e8edeb;
+  --primary-soft: #1e2c3a;
+  --primary-soft-foreground: #d3dee7;
 
-  --accent: #1d2724;
-  --accent-foreground: #cddee3;
+  --secondary: #1e2c3a;
+  --secondary-foreground: #ece6db;
 
-  --muted: #1d2724;
-  --muted-foreground: #a8b5b0;
+  --accent: #22303f;
+  --accent-foreground: #ece6db;
 
-  --danger: #ef4444;
-  --danger-foreground: #f87171;
-  --danger-soft: #2a1416;
-  --danger-soft-foreground: #fca5a5;
+  --muted: #1e2c3a;
+  --muted-foreground: #a7b3bf;
 
-  --success: #22c55e;
-  --success-foreground: #4ade80;
-  --success-soft: #12241a;
-  --success-soft-foreground: #86efac;
+  --terra: #e9a07f;
+  --terra-text: #f0b59c;
+  --peach: #e9a07f;
+  --on-primary: #0f1822;
 
-  --warning: #f59e0b;
-  --warning-foreground: #fbbf24;
-  --warning-soft: #291d0c;
-  --warning-soft-foreground: #fcd34d;
+  --danger: #d7655c;
+  --danger-foreground: #ef8b83;
+  --danger-soft: #2c1a19;
+  --danger-soft-foreground: #f5b3ad;
 
-  --info: #3b82f6;
-  --info-foreground: #93c5fd;
-  --info-soft: #101d2e;
-  --info-soft-foreground: #bfdbfe;
+  --success: #4f9e77;
+  --success-foreground: #7fc9a3;
+  --success-soft: #14251d;
+  --success-soft-foreground: #a5e0c1;
 
-  --border: #253230;
-  --border-strong: #6b7874;
+  --warning: #c98a3d;
+  --warning-foreground: #e6b072;
+  --warning-soft: #271e11;
+  --warning-soft-foreground: #f2cb98;
+
+  --info: #5b90b8;
+  --info-foreground: #8fbcd9;
+  --info-soft: #12202b;
+  --info-soft-foreground: #b6d6ea;
+
+  --border: #2a3947;
+  --border-strong: #7a8a99;
   --input: var(--border-strong);
 
-  --ring: #7fd8c4;
+  --ring: #e9a07f;
 
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+  --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 6px 16px -6px rgb(0 0 0 / 0.45);
 }
 
 /*
@@ -170,6 +220,12 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
+  --color-wall: var(--wall);
+  --color-paper: var(--paper);
+  --color-page: var(--page);
+  /* Warm off-white from design.md §4.1 — light surfaces and text on blue. */
+  --color-cream: var(--kostku-cream);
+
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
   --color-surface-muted: var(--surface-muted);
@@ -178,6 +234,7 @@
   --color-popover-foreground: var(--popover-foreground);
 
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-foreground: var(--primary-soft-foreground);
@@ -190,6 +247,12 @@
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+
+  /* Terracotta accent. `terra-text` is the text-safe step. */
+  --color-terra: var(--terra);
+  --color-terra-text: var(--terra-text);
+  --color-peach: var(--peach);
+  --color-on-primary: var(--on-primary);
 
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
@@ -221,19 +284,24 @@
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 8px);
+  --radius-2xl: calc(var(--radius) + 14px);
+  --radius-pill: 999px;
 
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
+  /* One easing curve for the whole product (design.md §9). */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Content widths. Two tiers is enough: reading pages and app pages. */
-  --container-page: 72rem;
-  --container-prose: 48rem;
-  --container-narrow: 28rem;
+  --container-page: 76rem;
+  --container-prose: 46rem;
+  --container-narrow: 30rem;
 
   /* Named breakpoint for the dashboard's desktop rail. */
   --breakpoint-rail: 64rem;
@@ -250,6 +318,12 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -257,13 +331,14 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Headings share one optical rhythm; sizes are set per component. */
+  /* Headings share one optical rhythm; sizes are set per component. Large type
+     can carry tighter tracking, small type never does. */
   h1,
   h2,
   h3,
   h4 {
     text-wrap: balance;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.022em;
   }
 
   p {
@@ -317,11 +392,197 @@
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--primary-foreground);
-    transition: transform 150ms ease-out;
+    transition: transform 150ms var(--ease-soft);
   }
 
   .skip-link:focus-visible {
     transform: translateY(0);
+  }
+
+  /*
+   * Display type — the landing hero headline only (design.md §4.2).
+   * Mobile steps to the 36–56px band, then the desktop band opens up to 104px.
+   * Kept as one class instead of a long arbitrary-value utility so the scale
+   * stays in one place.
+   */
+  .type-display {
+    font-size: clamp(2.25rem, 10.5vw, 3.5rem);
+    line-height: 1.03;
+    letter-spacing: -0.032em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 720px) {
+    .type-display {
+      font-size: clamp(2.75rem, 5vw, 4.5rem);
+      line-height: 1.03;
+    }
+  }
+
+  /* Section headline for the editorial public pages. */
+  .type-section {
+    font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.026em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  /*
+   * Arch — the one signature shape (design.md §4.4). Used as a focal point,
+   * never applied to cards, tables, or dashboard chrome.
+   */
+  .arch {
+    border-start-start-radius: 999px;
+    border-start-end-radius: 999px;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Motion (design.md §9)
+   *
+   * Only opacity and transform are animated. Everything here is opt-in and
+   * collapses to a static, fully visible state under `prefers-reduced-motion`.
+   * ------------------------------------------------------------------- */
+
+  @keyframes kostku-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 1.5rem, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes kostku-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Curtain wipe used for the hero arch: the panel slides up behind its mask. */
+  @keyframes kostku-curtain {
+    from {
+      transform: translate3d(0, 100%, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /*
+   * Staggered hero entrance. Applied to a container whose direct children are
+   * the hero lines (eyebrow, headline, paragraph, actions, meta), so each line
+   * arrives slightly after the one above it.
+   */
+  .hero-stagger > * {
+    animation: kostku-rise 900ms var(--ease-soft) both;
+  }
+
+  .hero-stagger > *:nth-child(1) { animation-delay: 40ms; }
+  .hero-stagger > *:nth-child(2) { animation-delay: 140ms; }
+  .hero-stagger > *:nth-child(3) { animation-delay: 240ms; }
+  .hero-stagger > *:nth-child(4) { animation-delay: 340ms; }
+  .hero-stagger > *:nth-child(5) { animation-delay: 440ms; }
+  .hero-stagger > *:nth-child(6) { animation-delay: 540ms; }
+
+  .hero-visual {
+    animation: kostku-fade 1100ms var(--ease-soft) 220ms both;
+  }
+
+  .hero-curtain {
+    animation: kostku-curtain 1200ms var(--ease-soft) 320ms both;
+  }
+
+  /* Slide-over panels (mobile nav, dashboard drawer). */
+  @keyframes kostku-drawer {
+    from {
+      transform: translate3d(100%, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .drawer-panel {
+    animation: kostku-drawer 300ms var(--ease-soft) both;
+  }
+
+  .drawer-backdrop {
+    animation: kostku-fade 200ms ease both;
+  }
+
+  /*
+   * Scroll reveal. `Reveal` (client) flips `data-visible`; without JavaScript
+   * the <noscript> rule in the root layout keeps everything visible.
+   */
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 1.75rem, 0);
+    transition:
+      opacity var(--duration-reveal) var(--ease-soft),
+      transform var(--duration-reveal) var(--ease-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal[data-visible="true"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  /*
+   * Photography inside a revealed block settles out of a slight zoom, so an
+   * image arrives rather than simply switching on. Applied to the wrapper, not
+   * the <img>, so the separate hover zoom can compose with it.
+   */
+  .image-reveal {
+    transform: scale(1.06);
+    transition: transform 1200ms var(--ease-soft);
+  }
+
+  .reveal[data-visible="true"] .image-reveal {
+    transform: scale(1);
+  }
+
+  /*
+   * Reduced motion: never leave content hidden behind an animation that will
+   * not run, and drop every entrance/transition to an instant state.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .hero-stagger > *,
+    .hero-visual,
+    .hero-curtain,
+    .drawer-panel,
+    .drawer-backdrop {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    .image-reveal {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* Print and reader modes must never inherit an un-run reveal. */
+  @media print {
+    .reveal,
+    .hero-stagger > *,
+    .hero-visual,
+    .hero-curtain {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
   }
 }
 
@@ -331,61 +592,71 @@
   :root:not(.light):not(.dark) {
     color-scheme: dark;
 
-    --background: #0e1513;
-    --foreground: #e8edeb;
+    --wall: #0f1822;
+    --paper: #16222e;
+    --page: #0c141d;
 
-    --surface: #151e1b;
-    --surface-foreground: #e8edeb;
+    --background: var(--wall);
+    --foreground: #ece6db;
 
-    --surface-muted: #1d2724;
+    --surface: #16222e;
+    --surface-foreground: #ece6db;
 
-    --popover: #151e1b;
-    --popover-foreground: #e8edeb;
+    --surface-muted: #1e2c3a;
 
-    --primary: #2e7d6e;
-    --primary-foreground: #ffffff;
+    --popover: #16222e;
+    --popover-foreground: #ece6db;
 
-    --primary-soft: #17322c;
-    --primary-soft-foreground: #9fe3d2;
+    --primary: #d3dee7;
+    --primary-hover: #c3d0db;
+    --primary-foreground: #0f1822;
 
-    --secondary: #1d2724;
-    --secondary-foreground: #e8edeb;
+    --primary-soft: #1e2c3a;
+    --primary-soft-foreground: #d3dee7;
 
-    --accent: #1d2724;
-    --accent-foreground: #cddee3;
+    --secondary: #1e2c3a;
+    --secondary-foreground: #ece6db;
 
-    --muted: #1d2724;
-    --muted-foreground: #a8b5b0;
+    --accent: #22303f;
+    --accent-foreground: #ece6db;
 
-    --danger: #ef4444;
-    --danger-foreground: #f87171;
-    --danger-soft: #2a1416;
-    --danger-soft-foreground: #fca5a5;
+    --muted: #1e2c3a;
+    --muted-foreground: #a7b3bf;
 
-    --success: #22c55e;
-    --success-foreground: #4ade80;
-    --success-soft: #12241a;
-    --success-soft-foreground: #86efac;
+    --terra: #e9a07f;
+    --terra-text: #f0b59c;
+    --peach: #e9a07f;
+    --on-primary: #0f1822;
 
-    --warning: #f59e0b;
-    --warning-foreground: #fbbf24;
-    --warning-soft: #291d0c;
-    --warning-soft-foreground: #fcd34d;
+    --danger: #d7655c;
+    --danger-foreground: #ef8b83;
+    --danger-soft: #2c1a19;
+    --danger-soft-foreground: #f5b3ad;
 
-    --info: #3b82f6;
-    --info-foreground: #93c5fd;
-    --info-soft: #101d2e;
-    --info-soft-foreground: #bfdbfe;
+    --success: #4f9e77;
+    --success-foreground: #7fc9a3;
+    --success-soft: #14251d;
+    --success-soft-foreground: #a5e0c1;
 
-    --border: #253230;
-    --border-strong: #6b7874;
+    --warning: #c98a3d;
+    --warning-foreground: #e6b072;
+    --warning-soft: #271e11;
+    --warning-soft-foreground: #f2cb98;
+
+    --info: #5b90b8;
+    --info-foreground: #8fbcd9;
+    --info-soft: #12202b;
+    --info-soft-foreground: #b6d6ea;
+
+    --border: #2a3947;
+    --border-strong: #7a8a99;
     --input: var(--border-strong);
 
-    --ring: #7fd8c4;
+    --ring: #e9a07f;
 
     --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
     --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+    --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 6px 16px -6px rgb(0 0 0 / 0.45);
   }
 }

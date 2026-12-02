@@ -83,7 +83,7 @@ export default function HowItWorksPage() {
         </p>
         <Link
           href="/register"
-          className="inline-flex text-sm font-medium text-primary underline underline-offset-4"
+          className="inline-flex text-sm font-medium text-terra-text underline underline-offset-4"
         >
           Buat akun pemilik
         </Link>

@@ -92,8 +92,8 @@ export default async function OwnerDashboardPage() {
   return (
     <PageStack>
       <PageHeader
-        title={`Selamat datang, ${user.name}`}
-        description="Ringkasan properti dan aktivitas booking Anda."
+        title="Ringkasan properti"
+        description={`Selamat datang, ${user.name}. Ringkasan properti dan aktivitas booking Anda.`}
       />
 
       {/* cacheComponents: runtime data must stream inside Suspense. */}

@@ -7,9 +7,9 @@ import { cn } from "@/lib/cn";
 /**
  * StatGrid — the dashboard metric layout.
  *
- * Progression is 1 → 2 → 3 columns. The audit found `sm:grid-cols-2
- * lg:grid-cols-3` with no `md` tier, which produced a 3-across jump at 1024px
- * on tablet widths. Using `sm` → `md` → `xl` keeps cards readable throughout.
+ * Progression is 1 → 2 → 3 columns. Using `sm` → `md` → `xl` keeps cards
+ * readable on tablet widths, where a straight jump to three-across at 1024px
+ * used to squeeze the label and figure together.
  */
 export function StatGrid({
   children,
@@ -51,10 +51,10 @@ export function StatGridSkeleton({
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="rounded-lg border border-border bg-surface p-4"
+          className="rounded-lg border border-border bg-surface p-4 sm:p-5"
         >
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="mt-2 h-7 w-12" />
+          <Skeleton className="mt-3 h-7 w-12" />
         </div>
       ))}
     </div>

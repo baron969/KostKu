@@ -41,7 +41,7 @@ export default function ContactPage() {
           <p className="mt-3 text-sm font-semibold text-foreground">Email</p>
           <a
             href={`mailto:${SITE.contactEmail}`}
-            className="mt-1 block text-sm text-primary underline underline-offset-4"
+            className="mt-1 block text-sm text-terra-text underline underline-offset-4"
           >
             {SITE.contactEmail}
           </a>
@@ -97,14 +97,14 @@ export default function ContactPage() {
         Sebelum mengirim pesan, Anda juga bisa membaca{" "}
         <Link
           href="/syarat-ketentuan"
-          className="font-medium text-primary underline underline-offset-4"
+          className="font-medium text-terra-text underline underline-offset-4"
         >
           syarat & ketentuan
         </Link>{" "}
         dan{" "}
         <Link
           href="/kebijakan-privasi"
-          className="font-medium text-primary underline underline-offset-4"
+          className="font-medium text-terra-text underline underline-offset-4"
         >
           kebijakan privasi
         </Link>

@@ -122,14 +122,14 @@ export default function AboutPage() {
           Untuk pertanyaan umum, gunakan halaman{" "}
           <Link
             href="/kontak"
-            className="font-medium text-primary underline underline-offset-4"
+            className="font-medium text-terra-text underline underline-offset-4"
           >
             Kontak
           </Link>
           . Untuk mengetahui alur pencarian, buka{" "}
           <Link
             href="/cara-kerja"
-            className="font-medium text-primary underline underline-offset-4"
+            className="font-medium text-terra-text underline underline-offset-4"
           >
             Cara Kerja
           </Link>

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { Building2, Check } from "lucide-react";
+import { ArrowRight, Building2, Check, MapPin } from "lucide-react";
 
 import { PublicShell } from "@/components/layouts/public-shell";
 import { RoofMotif } from "@/components/public/roof-motif";
+import { Reveal } from "@/components/shared/reveal";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/lib/env";
 import { publicPageMetadata } from "@/lib/seo";
@@ -71,10 +72,119 @@ type PropertyDetailData = NonNullable<
   Awaited<ReturnType<typeof getPropertyBySlug>>
 >;
 
+/**
+ * Cheapest recorded rental option across every room on the listing.
+ * Pure derivation of existing data — nothing is inferred or invented.
+ */
+function cheapestRental(property: PropertyDetailData) {
+  const options = property.rooms.flatMap((room) => room.rentalOptions);
+
+  return options.reduce<(typeof options)[number] | null>((cheapest, option) => {
+    if (!cheapest) return option;
+    return Number(option.price) < Number(cheapest.price) ? option : cheapest;
+  }, null);
+}
+
+function rupiah(value: unknown) {
+  return `Rp${Number(value).toLocaleString("id-ID")}`;
+}
+
+/** Section heading shared by every block in the detail column. */
+function SectionHeading({ id, children }: { id: string; children: string }) {
+  return (
+    <h2
+      id={id}
+      className="text-lg font-semibold tracking-tight text-foreground"
+    >
+      {children}
+    </h2>
+  );
+}
+
+function PropertyGallery({ property }: { property: PropertyDetailData }) {
+  if (property.images.length === 0) {
+    return (
+      <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-muted">
+        <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-primary/15" />
+        <span className="relative flex flex-col items-center gap-1.5 text-muted-foreground">
+          <Building2 className="size-7" aria-hidden="true" />
+          <span className="font-mono text-xs">Foto belum tersedia</span>
+        </span>
+      </div>
+    );
+  }
+
+  const [primary, ...rest] = property.images;
+  const thumbnails = rest.slice(0, 2);
+
+  // A single photo spans the full width; the split only applies when there are
+  // thumbnails to fill the second column (design.md §6.4).
+  if (thumbnails.length === 0) {
+    return (
+      <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-border bg-surface-muted">
+        <div className="image-reveal absolute inset-0">
+          <Image
+            src={primary.imageUrl}
+            alt={`${property.name} — foto 1`}
+            fill
+            priority
+            sizes="(min-width: 1024px) 60rem, 100vw"
+            className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+            unoptimized={primary.imageUrl.endsWith(".svg")}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-2 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface-muted sm:aspect-[16/11]">
+        <div className="image-reveal absolute inset-0">
+          <Image
+            src={primary.imageUrl}
+            alt={`${property.name} — foto 1`}
+            fill
+            priority
+            sizes="(min-width: 1024px) 44rem, 100vw"
+            className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+            unoptimized={primary.imageUrl.endsWith(".svg")}
+          />
+        </div>
+      </div>
+
+      <ul
+        className={`grid gap-2 sm:grid-cols-1 ${
+          thumbnails.length === 1 ? "grid-cols-1" : "grid-cols-2"
+        }`}
+      >
+        {thumbnails.map((image, index) => (
+          <li
+            key={`${image.imageUrl}-${index}`}
+            className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface-muted"
+          >
+            <div className="image-reveal absolute inset-0">
+              <Image
+                src={image.imageUrl}
+                alt={`${property.name} — foto ${index + 2}`}
+                fill
+                sizes="(min-width: 1024px) 20rem, 45vw"
+                className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+                unoptimized={image.imageUrl.endsWith(".svg")}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function PropertyDetail({ property }: { property: PropertyDetailData }) {
   const boardingLabel =
     BOARDING_LABEL[property.boardingType] ?? property.boardingType;
   const siteUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
+  const cheapest = cheapestRental(property);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -101,7 +211,7 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
   const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       {/* Static shape, but the values come from the listing. Escape "<" so a
           property description can never close the script element. */}
       <script
@@ -109,193 +219,192 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
         dangerouslySetInnerHTML={{ __html: jsonLdHtml }}
       />
 
-      <header className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <Link
             href={`/search?district=${property.district.slug}`}
-            className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-terra-text"
           >
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
             {property.district.name}
           </Link>
-          <span aria-hidden="true">·</span>
           <Badge tone="primary">{boardingLabel}</Badge>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-balance text-foreground sm:text-3xl">
-          {property.name}
-        </h1>
-        <p className="text-sm text-muted-foreground">{property.address}</p>
+        <h1 className="type-section text-primary">{property.name}</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          {property.address}
+        </p>
         {property.owner.name ? (
-          <p className="text-xs text-muted-foreground">
+          <p className="font-mono text-xs text-muted-foreground">
             Dikelola oleh {property.owner.name}
           </p>
         ) : null}
       </header>
 
-      {property.images.length > 0 ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {property.images.map((image, index) => {
-            const featured = index === 0 && property.images.length !== 2;
+      <Reveal delay={80}>
+        <PropertyGallery property={property} />
+      </Reveal>
 
-            return (
-              <div
-                key={`${image.imageUrl}-${index}`}
-                className={
-                  featured
-                    ? "relative aspect-[16/10] overflow-hidden rounded-lg border border-border bg-surface-muted sm:col-span-2"
-                    : "relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface-muted"
-                }
-              >
-                <Image
-                  src={image.imageUrl}
-                  alt={`${property.name} — foto ${index + 1}`}
-                  fill
-                  priority={index === 0}
-                  sizes={
-                    featured
-                      ? "(min-width: 768px) 48rem, 100vw"
-                      : "(min-width: 768px) 24rem, 100vw"
-                  }
-                  className="object-cover"
-                  unoptimized={image.imageUrl.endsWith(".svg")}
-                />
+      {/* Main information column, plus a summary panel on desktop so price and
+          availability stay visible while reading (design.md §7.3). */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
+        <div className="min-w-0 space-y-9">
+          <section aria-labelledby="deskripsi">
+            <SectionHeading id="deskripsi">Deskripsi</SectionHeading>
+            <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+              {property.description}
+            </p>
+          </section>
+
+          {property.facilities.length > 0 ? (
+            <section aria-labelledby="fasilitas">
+              <SectionHeading id="fasilitas">Fasilitas</SectionHeading>
+              <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {property.facilities.map(({ facility }) => (
+                  <li
+                    key={facility.name}
+                    className="flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-2.5 text-sm"
+                  >
+                    <Check
+                      className="size-4 shrink-0 text-success-foreground"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 leading-snug">{facility.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {property.rules.length > 0 ? (
+            <section aria-labelledby="aturan">
+              <SectionHeading id="aturan">Aturan Kost</SectionHeading>
+              <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+                {property.rules.map((rule) => (
+                  <li key={rule.title} className="px-4 py-3.5 text-sm">
+                    <p className="font-medium text-foreground">{rule.title}</p>
+                    <p className="mt-1 leading-relaxed text-muted-foreground">
+                      {rule.description}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section aria-labelledby="kamar">
+            <SectionHeading id="kamar">Kamar &amp; Harga</SectionHeading>
+            {property.rooms.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Belum ada kamar yang terdaftar.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {property.rooms.map((room) => (
+                  <li
+                    key={room.id}
+                    className="rounded-lg border border-border bg-surface p-4 sm:p-5"
+                  >
+                    <p className="font-semibold text-foreground">{room.name}</p>
+                    {room.description ? (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                        {room.description}
+                      </p>
+                    ) : null}
+                    {room.rentalOptions.length > 0 ? (
+                      <dl className="mt-3.5 divide-y divide-border border-t border-border">
+                        {room.rentalOptions.map((option) => (
+                          <div
+                            key={option.durationMonths}
+                            className="flex items-start justify-between gap-4 py-2.5 text-sm"
+                          >
+                            <dt className="font-mono text-xs text-muted-foreground">
+                              {option.durationMonths} bulan
+                            </dt>
+                            <dd className="text-right">
+                              <span className="font-medium tabular-nums text-foreground">
+                                {rupiah(option.price)}
+                              </span>
+                              {Number(option.dpAmount) > 0 ? (
+                                <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
+                                  DP {rupiah(option.dpAmount)}
+                                </span>
+                              ) : null}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        Harga belum tersedia.
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        {/* Summary panel. Only recorded values appear here; there is no booking
+            or contact CTA because that flow does not exist yet (design.md §7.3). */}
+        <aside className="lg:sticky lg:top-24">
+          <div className="rounded-lg border border-border bg-paper p-5">
+            <p className="font-mono text-xs text-muted-foreground">
+              {cheapest ? "Harga mulai dari" : "Harga"}
+            </p>
+            {cheapest ? (
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {rupiah(cheapest.price)}
+                <span className="text-sm font-normal text-muted-foreground">
+                  {" "}
+                  / {cheapest.durationMonths} bulan
+                </span>
+              </p>
+            ) : (
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Belum dicatat pemilik
+              </p>
+            )}
+
+            <dl className="mt-5 space-y-3 border-t border-border pt-4 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">Tipe kost</dt>
+                <dd className="text-right font-medium text-foreground">
+                  {boardingLabel}
+                </dd>
               </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-primary-soft">
-          <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-primary/15" />
-          <span className="relative flex flex-col items-center gap-1 text-primary-soft-foreground/70">
-            <Building2 className="size-7" aria-hidden="true" />
-            <span className="text-sm">Foto belum tersedia</span>
-          </span>
-        </div>
-      )}
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">Kecamatan</dt>
+                <dd className="text-right font-medium text-foreground">
+                  {property.district.name}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">Tipe kamar</dt>
+                <dd className="text-right font-medium tabular-nums text-foreground">
+                  {property.rooms.length}
+                </dd>
+              </div>
+            </dl>
 
-      <section aria-labelledby="deskripsi">
-        <h2
-          id="deskripsi"
-          className="mb-2 text-lg font-semibold tracking-tight text-foreground"
-        >
-          Deskripsi
-        </h2>
-        <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-          {property.description}
-        </p>
-      </section>
+            <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+              Konfirmasikan ketersediaan dan biaya tambahan kepada pemilik
+              sebelum menyewa.
+            </p>
+          </div>
 
-      {property.facilities.length > 0 ? (
-        <section aria-labelledby="fasilitas">
-          <h2
-            id="fasilitas"
-            className="mb-3 text-lg font-semibold tracking-tight text-foreground"
+          <Link
+            href={`/search?district=${property.district.slug}`}
+            className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-terra-text transition-colors hover:text-terra"
           >
-            Fasilitas
-          </h2>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {property.facilities.map(({ facility }) => (
-              <li
-                key={facility.name}
-                className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm"
-              >
-                <Check
-                  className="size-4 shrink-0 text-success-foreground"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 leading-snug">{facility.name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {property.rules.length > 0 ? (
-        <section aria-labelledby="aturan">
-          <h2
-            id="aturan"
-            className="mb-3 text-lg font-semibold tracking-tight text-foreground"
-          >
-            Aturan Kost
-          </h2>
-          <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
-            {property.rules.map((rule) => (
-              <li key={rule.title} className="px-4 py-3 text-sm">
-                <p className="font-medium text-foreground">{rule.title}</p>
-                <p className="mt-0.5 text-muted-foreground">
-                  {rule.description}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="kamar">
-        <h2
-          id="kamar"
-          className="mb-3 text-lg font-semibold tracking-tight text-foreground"
-        >
-          Kamar &amp; Harga
-        </h2>
-        {property.rooms.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Belum ada kamar yang terdaftar.
-          </p>
-        ) : (
-          <ul className="space-y-3">
-            {property.rooms.map((room) => (
-              <li
-                key={room.id}
-                className="rounded-lg border border-border bg-surface p-4"
-              >
-                <p className="font-semibold text-foreground">{room.name}</p>
-                {room.description ? (
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {room.description}
-                  </p>
-                ) : null}
-                {room.rentalOptions.length > 0 ? (
-                  <dl className="mt-3 divide-y divide-border border-t border-border">
-                    {room.rentalOptions.map((option) => (
-                      <div
-                        key={option.durationMonths}
-                        className="flex items-start justify-between gap-3 py-2 text-sm"
-                      >
-                        <dt className="text-muted-foreground">
-                          {option.durationMonths} bulan
-                        </dt>
-                        <dd className="text-right">
-                          <span className="font-medium tabular-nums text-foreground">
-                            Rp{Number(option.price).toLocaleString("id-ID")}
-                          </span>
-                          {Number(option.dpAmount) > 0 ? (
-                            <span className="block text-xs text-muted-foreground">
-                              DP Rp
-                              {Number(option.dpAmount).toLocaleString("id-ID")}
-                            </span>
-                          ) : null}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : (
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    Harga belum tersedia.
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <div className="border-t border-border pt-6">
-        <Link
-          href={`/search?district=${property.district.slug}`}
-          className="text-sm font-medium text-primary underline underline-offset-4"
-        >
-          Lihat kost lain di {property.district.name}
-        </Link>
+            Lihat kost lain di {property.district.name}
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-0.5"
+            />
+          </Link>
+        </aside>
       </div>
     </div>
   );
@@ -321,7 +430,7 @@ export default async function PropertyDetailPage({
   const session = await getSession();
 
   return (
-    <PublicShell width="prose" session={Boolean(session)}>
+    <PublicShell session={Boolean(session)}>
       <PropertyDetail property={property} />
     </PublicShell>
   );

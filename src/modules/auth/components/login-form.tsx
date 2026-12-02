@@ -73,7 +73,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       <div className="-mt-2 text-right">
         <Link
           href="/forgot-password"
-          className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+          className="text-sm font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
         >
           Lupa password?
         </Link>
@@ -87,7 +87,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         Belum punya akun?{" "}
         <Link
           href="/register"
-          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
         >
           Daftar
         </Link>
@@ -97,7 +97,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         Belum menerima email verifikasi?{" "}
         <Link
           href="/verify-email"
-          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
         >
           Kirim ulang
         </Link>

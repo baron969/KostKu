@@ -37,7 +37,7 @@ export default async function AdminDashboardPage() {
   return (
     <PageStack>
       <PageHeader
-        title="Monitoring Platform"
+        title="Monitoring platform"
         description={`Selamat datang, ${user.name}. Statistik operasional KostKU.`}
       />
 

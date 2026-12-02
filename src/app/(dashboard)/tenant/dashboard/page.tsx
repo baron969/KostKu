@@ -56,8 +56,8 @@ export default async function TenantDashboardPage() {
   return (
     <PageStack>
       <PageHeader
-        title={`Selamat datang, ${user.name}`}
-        description="Ringkasan booking, tagihan, dan notifikasi Anda."
+        title="Ringkasan aktivitas"
+        description={`Selamat datang, ${user.name}. Ringkasan booking, tagihan, dan notifikasi Anda.`}
       />
 
       <Suspense fallback={<StatGridSkeleton count={4} />}>

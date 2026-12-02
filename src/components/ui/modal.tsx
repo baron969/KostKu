@@ -93,11 +93,17 @@ export function Modal({
     >
       <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div className="min-w-0 space-y-1">
-          <h2 id={titleId} className="text-base font-semibold text-foreground">
+          <h2
+            id={titleId}
+            className="text-base font-semibold tracking-tight text-foreground"
+          >
             {title}
           </h2>
           {description ? (
-            <p id={descriptionId} className="text-sm text-muted-foreground">
+            <p
+              id={descriptionId}
+              className="text-sm leading-relaxed text-muted-foreground"
+            >
               {description}
             </p>
           ) : null}
@@ -105,7 +111,7 @@ export function Modal({
         <button
           type="button"
           onClick={onClose}
-          className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+          className="-mt-1 -mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
         >
           <X className="size-4" aria-hidden="true" />
           <span className="sr-only">Tutup</span>

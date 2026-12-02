@@ -48,7 +48,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
 export function THead({ className, ...props }: ComponentProps<"thead">) {
   return (
     <thead
-      className={cn("border-b border-border bg-surface-muted/60", className)}
+      className={cn("border-b border-border bg-surface-muted/70", className)}
       {...props}
     />
   );
@@ -77,7 +77,7 @@ export function TH({ className, ...props }: ComponentProps<"th">) {
     <th
       scope="col"
       className={cn(
-        "px-4 py-2.5 text-left text-xs font-semibold tracking-wide text-muted-foreground whitespace-nowrap",
+        "px-4 py-2.5 text-left text-xs font-medium text-muted-foreground whitespace-nowrap",
         className,
       )}
       {...props}

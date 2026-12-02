@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
  */
 
 export type CardProps = ComponentProps<"div"> & {
-  variant?: "outline" | "raised" | "muted";
+  variant?: "outline" | "raised" | "muted" | "paper";
   /** Adds hover affordance. Use only when the whole card is clickable. */
   interactive?: boolean;
 };
@@ -21,6 +21,8 @@ const variants = {
   outline: "border border-border bg-surface",
   raised: "border border-border bg-surface shadow-sm",
   muted: "border border-transparent bg-surface-muted",
+  /** Warm panel for editorial summaries and side notes. */
+  paper: "border border-border bg-paper",
 } as const;
 
 export function Card({
@@ -36,7 +38,7 @@ export function Card({
         "rounded-lg",
         variants[variant],
         interactive &&
-          "transition-colors duration-150 hover:border-border-strong focus-within:border-border-strong",
+          "transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:border-border-strong hover:shadow-sm focus-within:border-border-strong",
         className,
       )}
       {...props}
@@ -58,7 +60,10 @@ export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
   return (
     <h3
       data-slot="card-title"
-      className={cn("text-base font-semibold text-foreground", className)}
+      className={cn(
+        "text-base font-semibold tracking-tight text-foreground",
+        className,
+      )}
       {...props}
     />
   );
@@ -68,7 +73,7 @@ export function CardDescription({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
       data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
       {...props}
     />
   );
@@ -100,9 +105,10 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
 /**
  * StatCard — the dashboard metric tile.
  *
- * Replaces the three hand-rolled copies in the owner/tenant/admin dashboards.
- * `value` is rendered with tabular figures so digits never jitter between
- * loading and loaded states.
+ * A label, a figure, and an optional hint. No sparklines, no mini bars, no
+ * decorative icon fill: the number is the content (design.md §6.7 and the
+ * unslop stat-card rule). `value` uses tabular figures so digits never jitter
+ * between loading and loaded states.
  */
 export function StatCard({
   label,
@@ -126,17 +132,19 @@ export function StatCard({
         {icon ? (
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-soft-foreground [&_svg]:size-4"
+            className="shrink-0 text-muted-foreground [&_svg]:size-4"
           >
             {icon}
           </span>
         ) : null}
       </div>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+      <p className="mt-2 text-3xl leading-none font-semibold tracking-tight tabular-nums text-primary">
         {value}
       </p>
       {hint ? (
-        <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          {hint}
+        </p>
       ) : null}
     </>
   );
@@ -146,8 +154,9 @@ export function StatCard({
       <a
         href={href}
         className={cn(
-          "block rounded-lg border border-border bg-surface p-4 transition-colors duration-150",
-          "hover:border-border-strong hover:bg-accent/40",
+          "block rounded-lg border border-border bg-surface p-4 transition-all duration-200 ease-soft sm:p-5",
+          "hover:-translate-y-0.5 hover:border-border-strong hover:bg-accent/30 hover:shadow-sm",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page",
           className,
         )}
       >
@@ -159,7 +168,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-surface p-4",
+        "rounded-lg border border-border bg-surface p-4 sm:p-5",
         className,
       )}
     >

@@ -16,15 +16,15 @@ export default function NotFound() {
         <SearchX className="size-6" />
       </span>
 
-      <p className="text-sm font-medium text-muted-foreground">404</p>
-      <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+      <p className="font-mono text-xs text-muted-foreground">404</p>
+      <h1 className="mt-1 text-2xl font-semibold tracking-tight text-primary">
         Halaman tidak ditemukan
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
         Halaman yang Anda cari mungkin sudah dipindahkan atau tidak tersedia.
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
         <Button asChild>
           <Link href="/">Kembali ke beranda</Link>
         </Button>

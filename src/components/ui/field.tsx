@@ -60,7 +60,7 @@ export function Field({
     undefined;
 
   return (
-    <div className={cn("space-y-1.5", className)}>
+    <div className={cn("space-y-2", className)}>
       <label
         htmlFor={id}
         className={cn(
@@ -81,7 +81,7 @@ export function Field({
       </label>
 
       {hint ? (
-        <p id={hintId} className="text-xs text-muted-foreground">
+        <p id={hintId} className="text-xs leading-relaxed text-muted-foreground">
           {hint}
         </p>
       ) : null}

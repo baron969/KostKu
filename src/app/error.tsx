@@ -34,12 +34,12 @@ export default function ErrorBoundary({
 
       <h1
         role="alert"
-        className="text-2xl font-bold tracking-tight text-foreground"
+        className="text-2xl font-semibold tracking-tight text-primary"
       >
         Terjadi kesalahan
       </h1>
 
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
         Silakan coba lagi. Jika masalah berlanjut, hubungi tim KostKU.
       </p>
 
@@ -49,7 +49,7 @@ export default function ErrorBoundary({
         </p>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
         <Button onClick={reset}>Coba lagi</Button>
         <Button asChild variant="outline">
           <Link href="/">Kembali ke beranda</Link>

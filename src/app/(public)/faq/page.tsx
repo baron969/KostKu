@@ -104,14 +104,14 @@ export default function FaqPage() {
           Baca{" "}
           <Link
             href="/cara-kerja"
-            className="font-medium text-primary underline underline-offset-4"
+            className="font-medium text-terra-text underline underline-offset-4"
           >
             cara kerja
           </Link>{" "}
           untuk alur pencarian, atau{" "}
           <Link
             href="/kebijakan-privasi"
-            className="font-medium text-primary underline underline-offset-4"
+            className="font-medium text-terra-text underline underline-offset-4"
           >
             kebijakan privasi
           </Link>{" "}

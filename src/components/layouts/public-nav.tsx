@@ -4,6 +4,8 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { SITE } from "@/lib/site";
+
 const NAV_ITEMS = [
   { href: "/search", label: "Cari Kost" },
   { href: "/cara-kerja", label: "Cara Kerja" },
@@ -13,12 +15,12 @@ const NAV_ITEMS = [
 
 export function PublicNav() {
   return (
-    <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 md:flex">
       {NAV_ITEMS.map((item) => (
         <Link
           key={item.href}
           href={item.href}
-          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="relative rounded-sm px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground after:absolute after:inset-x-3 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-terra after:transition-transform after:duration-300 after:ease-soft after:content-[''] hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
         >
           {item.label}
         </Link>
@@ -97,7 +99,7 @@ export function PublicMobileMenu() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="public-mobile-menu"
-        className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hidden"
+        className="inline-flex size-10 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall md:hidden"
       >
         <Menu className="size-5" aria-hidden="true" />
         <span className="sr-only">Buka menu</span>
@@ -109,7 +111,7 @@ export function PublicMobileMenu() {
             type="button"
             aria-label="Tutup menu"
             onClick={closeMenu}
-            className="absolute inset-0 bg-foreground/40 backdrop-blur-[2px]"
+            className="drawer-backdrop absolute inset-0 bg-foreground/40 backdrop-blur-[2px]"
           />
 
           <div
@@ -118,30 +120,31 @@ export function PublicMobileMenu() {
             role="dialog"
             aria-modal="true"
             aria-label="Menu navigasi"
-            className="absolute inset-y-0 right-0 flex w-80 max-w-[85vw] flex-col bg-surface shadow-lg"
+            className="drawer-panel absolute inset-y-0 right-0 flex w-80 max-w-[85vw] flex-col border-l border-border bg-paper shadow-lg"
           >
             <div className="flex h-16 items-center justify-between border-b border-border px-4">
-              <span className="text-lg font-bold tracking-tight text-primary">
-                KostKU
+              <span className="inline-flex items-baseline gap-1 text-lg font-bold tracking-tight text-primary">
+                {SITE.name}
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-terra" />
               </span>
               <button
                 ref={closeRef}
                 type="button"
                 onClick={closeMenu}
-                className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="inline-flex size-10 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
                 <X className="size-5" aria-hidden="true" />
                 <span className="sr-only">Tutup menu</span>
               </button>
             </div>
 
-            <nav aria-label="Navigasi utama" className="flex flex-col p-3">
+            <nav aria-label="Navigasi utama" className="flex flex-col gap-0.5 p-3">
               {NAV_ITEMS.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-md px-3 text-base font-medium text-foreground transition-colors hover:bg-accent"
+                  className="flex min-h-12 items-center rounded-sm px-3 text-base font-medium text-foreground transition-colors duration-150 hover:bg-accent"
                 >
                   {item.label}
                 </Link>
@@ -152,7 +155,7 @@ export function PublicMobileMenu() {
               <Link
                 href="/kontak"
                 onClick={() => setOpen(false)}
-                className="text-sm font-medium text-primary underline underline-offset-4"
+                className="text-sm font-medium text-terra-text underline underline-offset-4"
               >
                 Hubungi KostKU
               </Link>

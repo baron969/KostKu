@@ -32,14 +32,14 @@ export default async function ResetPasswordPage({
           <p className="text-sm text-muted-foreground">
             <Link
               href="/forgot-password"
-              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+              className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
             >
               Kirim tautan reset baru
             </Link>{" "}
             atau{" "}
             <Link
               href="/login"
-              className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+              className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
             >
               kembali ke halaman masuk
             </Link>

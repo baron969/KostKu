@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Archivo, Geist_Mono } from "next/font/google";
 
 import { env } from "@/lib/env";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+// Archivo carries the interface (design.md §4.2). Loaded once here and exposed
+// as a CSS variable so `--font-sans` can reference it.
+const archivo = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
   display: "swap",
 });
@@ -53,8 +55,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // Matches --background so mobile browser chrome blends into the page.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8faf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1513" },
+    { media: "(prefers-color-scheme: light)", color: "#efe9df" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1822" },
   ],
 };
 
@@ -62,10 +64,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+        {/* Scroll-reveal starts hidden; without JS nothing would ever show it. */}
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         <a href="#main-content" className="skip-link">
           Lewati ke konten utama
         </a>

@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
  */
 
 export const inputBase =
-  "w-full min-w-0 rounded-md border bg-surface px-3 text-sm text-foreground " +
+  "w-full min-w-0 rounded-sm border bg-surface px-3 text-sm text-foreground " +
   "transition-colors duration-150 " +
   "placeholder:text-muted-foreground " +
   "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60 " +
@@ -27,7 +27,6 @@ export const inputSizeClasses: Record<InputSize, string> = {
   sm: "h-9 text-sm",
   md: "h-10",
 };
-
 // `size` is omitted because the native input already declares it as a number.
 export type InputProps = Omit<ComponentProps<"input">, "size"> & {
   size?: InputSize;

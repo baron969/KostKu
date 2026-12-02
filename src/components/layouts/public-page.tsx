@@ -26,20 +26,18 @@ export function PublicPage({
 }) {
   return (
     <PublicShell width="page">
-      <div className="mx-auto max-w-4xl">
-        <header className="max-w-3xl border-b border-border pb-8">
-          <h1 className="text-3xl font-bold tracking-tight text-balance text-foreground sm:text-4xl">
-            {title}
-          </h1>
+      <div className="mx-auto max-w-5xl">
+        <header className="max-w-3xl border-b border-border pb-9">
+          {meta ? (
+            <p className="font-mono text-xs text-muted-foreground">{meta}</p>
+          ) : null}
+          <h1 className="type-section mt-2 text-primary sm:mt-3">{title}</h1>
           <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
             {intro}
           </p>
-          {meta ? (
-            <p className="mt-4 text-xs text-muted-foreground">{meta}</p>
-          ) : null}
         </header>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <div className="min-w-0 space-y-10">{children}</div>
           {aside ? <div className="lg:sticky lg:top-24">{aside}</div> : null}
         </div>
@@ -83,7 +81,7 @@ export function StepList({
         <li key={step.title} className="flex gap-4">
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-semibold tabular-nums text-primary-soft-foreground"
+            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-peach/25 font-mono text-sm font-medium tabular-nums text-terra-text"
           >
             {index + 1}
           </span>
@@ -101,7 +99,7 @@ export function StepList({
 
 export function CheckList({ items }: { items: string[] }) {
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-2.5">
       {items.map((item) => (
         <li key={item} className="flex gap-2.5 text-sm text-muted-foreground">
           <Check
@@ -125,7 +123,7 @@ export function AsideCard({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="rounded-lg border border-border bg-surface p-5">
+    <div className="rounded-lg border border-border bg-paper p-5">
       <p className="text-sm font-semibold text-foreground">{title}</p>
       <div className="mt-2 text-sm leading-relaxed text-muted-foreground">
         {children}
@@ -133,7 +131,7 @@ export function AsideCard({
       {action ? (
         <Link
           href={action.href}
-          className="mt-3 inline-flex text-sm font-medium text-primary underline underline-offset-4"
+          className="mt-3.5 inline-flex text-sm font-medium text-terra-text underline underline-offset-4 transition-colors hover:text-terra-text/80"
         >
           {action.label}
         </Link>

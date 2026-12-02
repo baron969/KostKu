@@ -100,7 +100,7 @@ export function RegisterForm() {
                 }
                 aria-pressed={selected}
                 className={cn(
-                  "flex min-h-14 flex-col justify-center rounded-md border px-3 py-2 text-left transition-colors",
+                  "flex min-h-14 flex-col justify-center rounded-md border px-3 py-2 text-left transition-colors duration-150",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                   selected
                     ? "border-primary bg-primary-soft text-primary-soft-foreground"
@@ -182,7 +182,7 @@ export function RegisterForm() {
         Sudah punya akun?{" "}
         <Link
           href="/login"
-          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
         >
           Masuk
         </Link>

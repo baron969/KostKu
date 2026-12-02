@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
+  ArrowRight,
   Building2,
   ClipboardList,
   MapPin,
@@ -17,6 +18,7 @@ import { PublicShell } from "@/components/layouts/public-shell";
 import { StepList } from "@/components/layouts/public-page";
 import { PropertyCard } from "@/components/public/property-card";
 import { RoofMotif } from "@/components/public/roof-motif";
+import { Reveal } from "@/components/shared/reveal";
 import { env } from "@/lib/env";
 import { publicPageMetadata } from "@/lib/seo";
 import { getSession } from "@/lib/session";
@@ -42,23 +44,32 @@ async function HeroSearch() {
   const districts = await getActiveDistricts();
 
   return (
-    <div className="rounded-lg bg-surface p-5 text-foreground shadow-lg sm:p-6">
-      <div className="flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-primary-soft-foreground"
-        >
-          <Search className="size-4" />
-        </span>
-        <p className="font-semibold tracking-tight">Mulai dari lokasi</p>
+    <div className="rounded-xl border border-border bg-surface/95 p-4 shadow-md backdrop-blur-sm sm:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
+          <span
+            aria-hidden="true"
+            className="flex size-7 items-center justify-center rounded-full bg-peach/25 text-terra-text"
+          >
+            <Search className="size-3.5" />
+          </span>
+          Mulai dari lokasi
+        </p>
+        <p className="text-xs text-muted-foreground sm:text-sm">
+          Pilih kecamatan atau masukkan nama kost dan jalan.
+        </p>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Pilih kecamatan atau masukkan nama kost dan jalan.
-      </p>
 
-      <form action="/search" method="get" className="mt-5 space-y-4">
+      <form
+        action="/search"
+        method="get"
+        className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] md:items-end"
+      >
         <div>
-          <label htmlFor="home-q" className="text-sm font-medium">
+          <label
+            htmlFor="home-q"
+            className="text-sm font-medium text-foreground"
+          >
             Kata kunci{" "}
             <span className="font-normal text-muted-foreground">
               (opsional)
@@ -69,19 +80,22 @@ async function HeroSearch() {
             name="q"
             type="search"
             placeholder="Nama kost atau jalan"
-            className="mt-1.5"
+            className="mt-2"
           />
         </div>
 
         <div>
-          <label htmlFor="home-district" className="text-sm font-medium">
+          <label
+            htmlFor="home-district"
+            className="text-sm font-medium text-foreground"
+          >
             Kecamatan
           </label>
           <Select
             id="home-district"
             name="district"
             defaultValue=""
-            className="mt-1.5"
+            className="mt-2"
           >
             <option value="">Semua kecamatan</option>
             {districts.map((district) => (
@@ -92,7 +106,7 @@ async function HeroSearch() {
           </Select>
         </div>
 
-        <Button type="submit" size="lg" className="w-full">
+        <Button type="submit" size="lg" className="w-full md:w-auto">
           Tampilkan kost
         </Button>
       </form>
@@ -109,15 +123,14 @@ function HeroSearchSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="rounded-lg bg-surface p-5 shadow-lg sm:p-6"
+      className="rounded-xl border border-border bg-surface/95 p-4 shadow-md backdrop-blur-sm sm:p-5"
     >
       <span className="sr-only">Memuat formulir pencarian</span>
-      <div className="flex items-center gap-2">
-        <Skeleton className="size-8 rounded-full" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Skeleton className="h-4 w-32" />
+        <Skeleton className="hidden h-3 w-56 sm:block" />
       </div>
-      <Skeleton className="mt-3 h-4 w-full" />
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto] md:items-end">
         <div className="space-y-2">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-10 w-full" />
@@ -126,8 +139,9 @@ function HeroSearchSkeleton() {
           <Skeleton className="h-4 w-20" />
           <Skeleton className="h-10 w-full" />
         </div>
-        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full md:w-36" />
       </div>
+      <Skeleton className="mt-3 h-3 w-64" />
     </div>
   );
 }
@@ -155,17 +169,26 @@ async function HomeStats() {
   ];
 
   return (
-    <dl className="grid divide-y divide-border rounded-lg border border-border bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-      {items.map((item) => (
-        <div key={item.label} className="px-5 py-4">
-          <dt className="text-xs text-muted-foreground">{item.description}</dt>
-          <dd className="mt-0.5 flex items-baseline gap-2">
-            <span className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+    <dl className="grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {items.map((item, index) => (
+        <div
+          key={item.label}
+          className={
+            index === 0
+              ? "py-5 sm:px-6 sm:pl-0"
+              : index === items.length - 1
+                ? "py-5 sm:px-6 sm:pr-0"
+                : "py-5 sm:px-6"
+          }
+        >
+          <dt className="font-mono text-xs text-muted-foreground">
+            {item.description}
+          </dt>
+          <dd className="mt-2 flex items-baseline gap-2">
+            <span className="text-3xl font-semibold tracking-tight tabular-nums text-primary">
               {item.value}
             </span>
-            <span className="text-sm font-medium text-foreground">
-              {item.label}
-            </span>
+            <span className="text-sm text-muted-foreground">{item.label}</span>
           </dd>
         </div>
       ))}
@@ -178,13 +201,13 @@ function StatsSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="grid divide-y divide-border rounded-lg border border-border bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+      className="grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0"
     >
       <span className="sr-only">Memuat ringkasan katalog</span>
       {Array.from({ length: 3 }).map((_, index) => (
-        <div key={index} className="px-5 py-4">
-          <Skeleton className="h-7 w-24" />
-          <Skeleton className="mt-2 h-3 w-32" />
+        <div key={index} className="py-5 sm:px-6">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="mt-3 h-8 w-24" />
         </div>
       ))}
     </div>
@@ -204,7 +227,7 @@ async function FeaturedProperties() {
         action={
           <Link
             href="#kecamatan"
-            className="text-sm font-medium text-primary underline underline-offset-4"
+            className="text-sm font-medium text-terra-text underline underline-offset-4"
           >
             Jelajahi per kecamatan
           </Link>
@@ -214,9 +237,13 @@ async function FeaturedProperties() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {properties.map((property) => (
-        <PropertyCard key={property.id} property={property} />
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {properties.map((property, index) => (
+        <li key={property.id} className="h-full">
+          <Reveal delay={Math.min(index, 5) * 70} className="h-full">
+            <PropertyCard property={property} />
+          </Reveal>
+        </li>
       ))}
     </ul>
   );
@@ -227,7 +254,7 @@ function FeaturedSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
     >
       <span className="sr-only">Memuat kost terbaru</span>
       {Array.from({ length: 3 }).map((_, index) => (
@@ -235,7 +262,7 @@ function FeaturedSkeleton() {
           key={index}
           className="overflow-hidden rounded-lg border border-border bg-surface"
         >
-          <Skeleton className="aspect-[16/10] w-full rounded-none" />
+          <Skeleton className="aspect-[4/3] w-full rounded-none" />
           <div className="space-y-2 p-5">
             <Skeleton className="h-3 w-24" />
             <Skeleton className="h-5 w-40" />
@@ -264,27 +291,33 @@ async function DistrictExplorer() {
   }
 
   return (
-    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      {districts.map((district) => {
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {districts.map((district, index) => {
         const count = counts.get(district.id) ?? 0;
 
         return (
           <li key={district.id}>
-            <Link
-              href={`/search?district=${district.slug}`}
-              className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3 transition-colors hover:border-border-strong hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <MapPin
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                {district.name}
-              </span>
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                {count > 0 ? `${count} kost` : "Belum ada"}
-              </span>
-            </Link>
+            <Reveal delay={Math.min(index, 8) * 35}>
+              <Link
+                href={`/search?district=${district.slug}`}
+                className="group flex min-h-16 items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:border-border-strong hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <MapPin
+                  className="size-4 shrink-0 text-muted-foreground transition-colors duration-200 group-hover:text-terra-text"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                  {district.name}
+                </span>
+                <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
+                  {count > 0 ? `${count} kost` : "Belum ada"}
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="size-4 shrink-0 -translate-x-1 text-terra-text opacity-0 transition-all duration-200 ease-soft group-hover:translate-x-0 group-hover:opacity-100"
+                />
+              </Link>
+            </Reveal>
           </li>
         );
       })}
@@ -297,7 +330,7 @@ function DistrictExplorerSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
     >
       <span className="sr-only">Memuat daftar kecamatan</span>
       {Array.from({ length: 9 }).map((_, index) => (
@@ -388,75 +421,117 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
-      <section className="relative overflow-hidden rounded-xl bg-primary px-6 py-10 sm:px-10 sm:py-14 lg:px-12 lg:py-16">
-        <RoofMotif className="pointer-events-none absolute -right-32 bottom-0 h-56 w-[46rem] text-primary-foreground/10 sm:h-72" />
+      {/*
+        Hero (design.md §7.1). The page opens on warm wall, not a blue slab:
+        blue carries the headline and the CTA, terracotta and peach stay as
+        accents, and the arch frames a quiet roof motif as the focal point.
+        The headline block enters in sequence; the arch is wiped up behind its
+        own mask. Both collapse to a static state under reduced motion.
+      */}
+      <section className="relative isolate overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="arch pointer-events-none absolute -top-32 right-[-8%] -z-10 hidden h-[38rem] w-[30rem] border border-border bg-paper/70 lg:block"
+        />
 
-        <div className="relative grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-3 py-1 text-xs font-medium text-primary-foreground/90">
-              <MapPin className="size-3.5" aria-hidden="true" />
-              {SITE.city}
+        <div className="mx-auto grid w-full max-w-page gap-12 px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:gap-14 lg:pt-16 lg:pb-16">
+          <div className="hero-stagger max-w-2xl">
+            <p className="flex items-center gap-2.5 font-mono text-xs text-terra-text">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-terra"
+              />
+              Katalog kost · {SITE.city}, {SITE.region}
             </p>
 
-            <h1 className="mt-5 max-w-xl text-3xl font-bold tracking-tight text-balance text-primary-foreground sm:text-4xl lg:text-5xl">
+            <h1 className="type-display mt-5 text-primary">
               Cari kost di Padang tanpa menebak-nebak.
             </h1>
 
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-pretty text-primary-foreground/75 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
               Lihat lokasi, harga kamar, fasilitas, dan aturan kost sebelum
               Anda datang. Semua listing berasal dari pemilik yang mendaftar di
               KostKU.
             </p>
 
-            <div className="mt-7 flex flex-col gap-2 sm:flex-row">
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/search">Cari kost sekarang</Link>
+            <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:items-center">
+              <Button asChild size="lg" className="group">
+                <Link href="/search">
+                  Cari kost sekarang
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-0.5"
+                  />
+                </Link>
               </Button>
-              <Button
-                asChild
-                variant="ghost"
-                size="lg"
-                className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground focus-visible:outline-primary-foreground"
-              >
+              <Button asChild variant="ghost" size="lg">
                 <Link href="/cara-kerja">Baca cara kerja</Link>
               </Button>
             </div>
+
+            <p className="mt-6 font-mono text-xs text-muted-foreground">
+              Data properti berasal dari pemilik yang mendaftar di KostKU.
+            </p>
           </div>
 
+          {/* Decorative arch composition — hidden from assistive tech. Hidden on
+              phones so the search entry point stays close to the headline. */}
+          <div
+            aria-hidden="true"
+            className="hero-visual relative mx-auto hidden w-full max-w-sm sm:block lg:mx-0 lg:justify-self-end"
+          >
+            <div className="arch absolute inset-0 translate-x-3 -translate-y-3 border border-border bg-wall/60" />
+            <div className="arch relative overflow-hidden border border-border bg-paper">
+              <div className="hero-curtain relative aspect-[4/5] w-full">
+                <div className="absolute top-[16%] left-1/2 size-28 -translate-x-1/2 rounded-full bg-peach/40 sm:size-32" />
+                <div className="absolute inset-x-10 top-[48%] h-px bg-terra/40" />
+                <RoofMotif className="absolute inset-x-0 bottom-0 h-1/2 w-full text-primary/25" />
+                <p className="absolute inset-x-0 bottom-6 text-center font-mono text-[0.6875rem] tracking-[0.08em] text-muted-foreground">
+                  {SITE.city} · {SITE.region}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Search entry point, kept inside the hero as one editorial block. */}
+        <div className="mx-auto w-full max-w-page px-4 pb-2 sm:px-6">
           <Suspense fallback={<HeroSearchSkeleton />}>
             <HeroSearch />
           </Suspense>
         </div>
       </section>
 
-      <div className="mt-6">
+      <div className="mt-8 sm:mt-10">
         <Suspense fallback={<StatsSkeleton />}>
           <HomeStats />
         </Suspense>
       </div>
 
-      <section aria-labelledby="kost-terbaru" className="mt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section aria-labelledby="kost-terbaru" className="mt-20 sm:mt-28">
+        <Reveal className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
-            <h2
-              id="kost-terbaru"
-              className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-            >
+            <p className="font-mono text-xs text-terra-text">Pilihan terbaru</p>
+            <h2 id="kost-terbaru" className="type-section mt-2 text-primary">
               Kost yang baru dipublikasikan
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               Listing terbaru dari pemilik di Kota Padang.
             </p>
           </div>
           <Link
             href="/search"
-            className="text-sm font-medium text-primary underline underline-offset-4"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-terra-text transition-colors hover:text-terra"
           >
             Lihat semua kost
+            <ArrowRight
+              aria-hidden="true"
+              className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-0.5"
+            />
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="mt-5">
+        <div className="mt-6">
           <Suspense fallback={<FeaturedSkeleton />}>
             <FeaturedProperties />
           </Suspense>
@@ -466,18 +541,17 @@ export default async function HomePage() {
       <section
         id="kecamatan"
         aria-labelledby="kecamatan-title"
-        className="mt-16 border-t border-border pt-10"
+        className="mt-20 border-t border-border pt-12 sm:mt-28"
       >
-        <h2
-          id="kecamatan-title"
-          className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-        >
-          Jelajahi per kecamatan
-        </h2>
-        <p className="mt-1 mb-5 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          Pilih kecamatan untuk melihat kost yang dipublikasikan di wilayah
-          tersebut.
-        </p>
+        <Reveal>
+          <h2 id="kecamatan-title" className="type-section text-primary">
+            Jelajahi per kecamatan
+          </h2>
+          <p className="mt-2 mb-6 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Pilih kecamatan untuk melihat kost yang dipublikasikan di wilayah
+            tersebut.
+          </p>
+        </Reveal>
         <Suspense fallback={<DistrictExplorerSkeleton />}>
           <DistrictExplorer />
         </Suspense>
@@ -485,90 +559,103 @@ export default async function HomePage() {
 
       <section
         aria-labelledby="keunggulan"
-        className="mt-16 border-t border-border pt-10"
+        className="mt-20 border-t border-border pt-12 sm:mt-28"
       >
-        <h2
-          id="keunggulan"
-          className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-        >
-          Informasi yang membantu sebelum datang
-        </h2>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground sm:text-base">
-          KostKU tidak menebak kebutuhan Anda. Kami menampilkan data yang
-          dicatat pemilik pada listing.
-        </p>
+        <Reveal>
+          <h2 id="keunggulan" className="type-section text-primary">
+            Informasi yang membantu sebelum datang
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            KostKU tidak menebak kebutuhan Anda. Kami menampilkan data yang
+            dicatat pemilik pada listing.
+          </p>
+        </Reveal>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          {ADVANTAGES.map((item) => (
-            <div key={item.title}>
-              <span
-                aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary-soft-foreground"
-              >
-                <item.icon className="size-5" />
-              </span>
-              <h3 className="mt-3 font-semibold text-foreground">
+        <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+          {ADVANTAGES.map((item, index) => (
+            <Reveal
+              key={item.title}
+              delay={index * 90}
+              className="border-t border-border pt-6"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 items-center justify-center rounded-full bg-peach/25 text-terra-text"
+                >
+                  <item.icon className="size-5" />
+                </span>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                  0{index + 1}
+                </span>
+              </div>
+              <h3 className="mt-4 text-base font-semibold tracking-tight text-foreground">
                 {item.title}
               </h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {item.description}
               </p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section
-        aria-labelledby="cara-kerja"
-        className="mt-16 rounded-xl border border-border bg-surface p-6 sm:p-8"
-      >
-        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-          <div>
-            <h2
-              id="cara-kerja"
-              className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
-            >
-              Tiga langkah sebelum memilih
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Mulai dari lokasi, lalu periksa detail yang paling menentukan.
-            </p>
-            <Link
-              href="/cara-kerja"
-              className="mt-4 inline-flex text-sm font-medium text-primary underline underline-offset-4"
-            >
-              Panduan lengkap
-            </Link>
+      <section aria-labelledby="cara-kerja" className="mt-20 sm:mt-28">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-xl border border-border bg-paper p-6 sm:p-9">
+            <div className="relative grid gap-9 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-12">
+              <div>
+                <p className="font-mono text-xs text-terra-text">Alur singkat</p>
+                <h2 id="cara-kerja" className="type-section mt-2 text-primary">
+                  Tiga langkah sebelum memilih
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Mulai dari lokasi, lalu periksa detail yang paling menentukan.
+                </p>
+                <Link
+                  href="/cara-kerja"
+                  className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-terra-text transition-colors hover:text-terra"
+                >
+                  Panduan lengkap
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </div>
+              <StepList steps={HOW_IT_WORKS} />
+            </div>
           </div>
-          <StepList steps={HOW_IT_WORKS} />
-        </div>
+        </Reveal>
       </section>
 
-      <section className="mt-16 rounded-xl bg-primary px-6 py-10 sm:px-10 sm:py-12">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight text-balance text-primary-foreground sm:text-3xl">
-              Mulai dari satu kecamatan.
-            </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-primary-foreground/75 sm:text-base">
-              Cari kost yang sudah dipublikasikan di sekitar Anda, lalu
-              bandingkan detailnya dengan tenang.
-            </p>
+      {/* Closing CTA stays on warm paper. A blue slab here would fight the
+          light-first palette; blue remains the action colour instead. */}
+      <section aria-labelledby="cta-title" className="mt-20 sm:mt-28">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-xl border border-border bg-paper px-6 py-12 sm:px-10 sm:py-16">
+            <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-xl">
+                <p className="font-mono text-xs text-terra-text">Siap mulai?</p>
+                <h2 id="cta-title" className="type-section mt-2 text-primary">
+                  Mulai dari satu kecamatan.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  Cari kost yang sudah dipublikasikan di sekitar Anda, lalu
+                  bandingkan detailnya dengan tenang.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row md:shrink-0">
+                <Button asChild size="lg">
+                  <Link href="/search">Cari kost</Link>
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/register">Buat akun pemilik</Link>
+                </Button>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/search">Cari kost</Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              size="lg"
-              className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground focus-visible:outline-primary-foreground"
-            >
-              <Link href="/register">Buat akun pemilik</Link>
-            </Button>
-          </div>
-        </div>
+        </Reveal>
       </section>
     </PublicShell>
   );

@@ -116,14 +116,14 @@ export default function PrivacyPage() {
           Pertanyaan tentang kebijakan ini dapat dikirim ke{" "}
           <a
             href={`mailto:${SITE.contactEmail}`}
-            className="font-medium text-primary underline underline-offset-4"
+            className="font-medium text-terra-text underline underline-offset-4"
           >
             {SITE.contactEmail}
           </a>{" "}
           atau melalui{" "}
           <Link
             href="/kontak"
-            className="font-medium text-primary underline underline-offset-4"
+            className="font-medium text-terra-text underline underline-offset-4"
           >
             halaman Kontak
           </Link>

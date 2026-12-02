@@ -54,23 +54,44 @@ function AccountActionsSkeleton() {
   );
 }
 
+/**
+ * Brand wordmark.
+ *
+ * The final logo is still open (design.md §15), so this is deliberately just
+ * the product name in the interface face — no gradient tile, no sparkle.
+ */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-baseline gap-1 text-lg font-bold tracking-tight text-primary",
+        className,
+      )}
+    >
+      {SITE.name}
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-terra" />
+    </span>
+  );
+}
+
 export function PublicHeader({ session }: { session?: boolean }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-border bg-wall/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-page items-center gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className="text-lg font-bold tracking-tight text-primary transition-colors hover:text-primary/80"
+          className="rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
         >
-          {SITE.name}
+          <Wordmark />
+          <span className="sr-only">Beranda {SITE.name}</span>
         </Link>
 
-        <div className="ml-4 hidden md:block">
+        <div className="ml-6 hidden md:block">
           <PublicNav />
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
-          <nav aria-label="Navigasi akun" className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5">
+          <nav aria-label="Navigasi akun" className="flex items-center gap-1.5">
             {session === undefined ? (
               <Suspense fallback={<AccountActionsSkeleton />}>
                 <SessionAccountActions />
@@ -114,20 +135,20 @@ const FOOTER_LINKS = [
 
 export function PublicFooter() {
   return (
-    <footer className="mt-16 border-t border-border bg-surface">
-      <div className="mx-auto w-full max-w-page px-4 py-12 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <footer className="mt-20 border-t border-border bg-paper">
+      <div className="mx-auto w-full max-w-page px-4 py-14 sm:px-6">
+        <div className="grid gap-10 md:grid-cols-[1.7fr_1fr_1fr_1fr] md:gap-8">
           <div>
             <Link
               href="/"
-              className="text-lg font-bold tracking-tight text-primary"
+              className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
             >
-              {SITE.name}
+              <Wordmark />
             </Link>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               {SITE.description}
             </p>
-            <p className="mt-4 text-sm text-muted-foreground">
+            <p className="mt-4 font-mono text-xs text-muted-foreground">
               {SITE.city}, {SITE.region}
             </p>
           </div>
@@ -137,12 +158,12 @@ export function PublicFooter() {
               <h2 className="text-sm font-semibold text-foreground">
                 {group.title}
               </h2>
-              <ul className="mt-3 space-y-2">
+              <ul className="mt-3.5 space-y-2.5">
                 {group.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      className="text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
                     >
                       {link.label}
                     </Link>
@@ -153,7 +174,7 @@ export function PublicFooter() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             &copy; <CurrentYear /> {SITE.name}. Seluruh hak dilindungi.
           </p>
@@ -184,7 +205,7 @@ export function PublicShell({
       <main
         id="main-content"
         className={cn(
-          "mx-auto w-full flex-1 px-4 py-8 sm:px-6 sm:py-10",
+          "mx-auto w-full flex-1 px-4 py-6 sm:px-6 sm:py-10",
           width === "prose" ? "max-w-prose" : "max-w-page",
         )}
       >
