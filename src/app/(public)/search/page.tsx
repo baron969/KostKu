@@ -1,23 +1,56 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { MapPin, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { PublicShell } from "@/components/layouts/public-shell";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { PropertyCard } from "@/components/public/property-card";
+import { publicPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
+import { propertyCardSelect } from "@/modules/public/queries";
 
-export const metadata = {
+export const metadata = publicPageMetadata({
   title: "Cari Kost",
-};
+  description:
+    "Cari kost di Kota Padang berdasarkan kecamatan atau nama jalan. Lihat harga kamar, fasilitas, dan aturan sebelum datang.",
+  path: "/search",
+});
 
-type SearchParams = Promise<{ district?: string }>;
+type ParamValue = string | string[] | undefined;
+type SearchParams = Promise<{ district?: ParamValue; q?: ParamValue }>;
 
-async function DistrictFilter({ searchParams }: { searchParams: SearchParams }) {
+function first(value: ParamValue) {
+  return typeof value === "string" ? value : undefined;
+}
+
+function searchHref({
+  district,
+  q,
+}: {
+  district?: string;
+  q?: string;
+}) {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (district) params.set("district", district);
+  const query = params.toString();
+  return query ? `/search?${query}` : "/search";
+}
+
+async function SearchControls({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   await connection();
-  const { district } = await searchParams;
+  const params = await searchParams;
+  const district = first(params.district);
+  const q = first(params.q);
 
   const districts = await prisma.district.findMany({
     where: { isActive: true },
@@ -29,71 +62,121 @@ async function DistrictFilter({ searchParams }: { searchParams: SearchParams }) 
     "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
   return (
-    <nav aria-label="Filter kecamatan" className="flex flex-wrap gap-2">
-      <Link
-        href="/search"
-        aria-current={!district ? "page" : undefined}
-        className={cn(
-          chip,
-          !district
-            ? "border-primary bg-primary font-medium text-primary-foreground"
-            : "border-border-strong bg-surface text-foreground hover:bg-accent",
-        )}
+    <div className="space-y-4">
+      <form
+        action="/search"
+        method="get"
+        className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end"
       >
-        Semua
-      </Link>
-      {districts.map((item) => {
-        const active = district === item.slug;
+        <div>
+          <label htmlFor="search-q" className="text-sm font-medium">
+            Kata kunci
+          </label>
+          <Input
+            id="search-q"
+            name="q"
+            type="search"
+            defaultValue={q ?? ""}
+            placeholder="Nama kost atau jalan"
+            className="mt-1.5"
+          />
+        </div>
 
-        return (
+        <div>
+          <label htmlFor="search-district" className="text-sm font-medium">
+            Kecamatan
+          </label>
+          <Select
+            id="search-district"
+            name="district"
+            defaultValue={district ?? ""}
+            className="mt-1.5"
+          >
+            <option value="">Semua kecamatan</option>
+            {districts.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+
+        <Button type="submit" className="w-full sm:w-auto">
+          Cari kost
+        </Button>
+      </form>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <nav aria-label="Filter kecamatan" className="flex flex-wrap gap-2">
           <Link
-            key={item.slug}
-            href={`/search?district=${item.slug}`}
-            aria-current={active ? "page" : undefined}
+            href={searchHref({ q })}
+            aria-current={!district ? "page" : undefined}
             className={cn(
               chip,
-              active
+              !district
                 ? "border-primary bg-primary font-medium text-primary-foreground"
                 : "border-border-strong bg-surface text-foreground hover:bg-accent",
             )}
           >
-            {item.name}
+            Semua
           </Link>
-        );
-      })}
-    </nav>
+          {districts.map((item) => {
+            const active = district === item.slug;
+
+            return (
+              <Link
+                key={item.slug}
+                href={searchHref({ district: item.slug, q })}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  chip,
+                  active
+                    ? "border-primary bg-primary font-medium text-primary-foreground"
+                    : "border-border-strong bg-surface text-foreground hover:bg-accent",
+                )}
+              >
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {q || district ? (
+          <Link
+            href="/search"
+            className="text-sm font-medium text-primary underline underline-offset-4"
+          >
+            Reset filter
+          </Link>
+        ) : null}
+      </div>
+    </div>
   );
 }
 
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   await connection();
-  const { district } = await searchParams;
+  const params = await searchParams;
+  const district = first(params.district);
+  const keyword = first(params.q)?.trim();
 
   const properties = await prisma.property.findMany({
     where: {
       status: "PUBLISHED",
       ...(district ? { district: { slug: district } } : {}),
+      ...(keyword
+        ? {
+            OR: [
+              { name: { contains: keyword } },
+              { address: { contains: keyword } },
+              { district: { name: { contains: keyword } } },
+            ],
+          }
+        : {}),
     },
     orderBy: { createdAt: "desc" },
     take: 24,
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      address: true,
-      district: { select: { name: true } },
-      rooms: {
-        take: 1,
-        select: {
-          rentalOptions: {
-            where: { isActive: true },
-            orderBy: { price: "asc" },
-            take: 1,
-            select: { price: true },
-          },
-        },
-      },
-    },
+    select: propertyCardSelect,
   });
 
   if (properties.length === 0) {
@@ -101,7 +184,11 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       <EmptyState
         icon={<SearchX />}
         title="Belum ada kost yang cocok"
-        description="Coba pilih kecamatan lain, atau kembali lagi nanti saat pemilik menambahkan kost baru."
+        description={
+          keyword
+            ? `Tidak ada kost yang cocok dengan “${keyword}”. Coba kata kunci lain atau pilih kecamatan yang berbeda.`
+            : "Coba pilih kecamatan lain, atau kembali lagi nanti saat pemilik menambahkan kost baru."
+        }
         action={
           <Link
             href="/search"
@@ -115,60 +202,40 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {properties.map((property) => {
-        const price = property.rooms[0]?.rentalOptions[0]?.price;
-
-        return (
-          <li key={property.id}>
-            <Link
-              href={`/kost/${property.slug}`}
-              className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <div className="aspect-video w-full bg-surface-muted" />
-              <div className="flex flex-1 flex-col gap-1 p-4">
-                <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="size-3.5" aria-hidden="true" />
-                  {property.district.name}
-                </p>
-                <p className="leading-tight font-semibold text-foreground">
-                  {property.name}
-                </p>
-                <p className="line-clamp-1 text-sm text-muted-foreground">
-                  {property.address}
-                </p>
-                <div className="mt-auto pt-2">
-                  {price ? (
-                    <p className="text-sm font-semibold tabular-nums text-foreground">
-                      Rp{Number(price).toLocaleString("id-ID")}
-                      <span className="text-xs font-normal text-muted-foreground">
-                        /bulan
-                      </span>
-                    </p>
-                  ) : (
-                    <Badge tone="neutral">Harga belum tersedia</Badge>
-                  )}
-                </div>
-              </div>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground" role="status">
+        Menampilkan {properties.length} kost
+        {keyword ? ` untuk “${keyword}”` : ""}.
+      </p>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {properties.map((property) => (
+          <PropertyCard key={property.id} property={property} />
+        ))}
+      </ul>
+    </div>
   );
 }
 
-function FilterSkeleton() {
+function ControlsSkeleton() {
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="flex flex-wrap gap-2"
-    >
+    <div role="status" aria-busy="true" className="space-y-4">
       <span className="sr-only">Memuat filter</span>
-      {Array.from({ length: 8 }).map((_, index) => (
-        <Skeleton key={index} className="h-9 w-24 rounded-full" />
-      ))}
+      <div className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end">
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+        <Skeleton className="h-10 w-24" />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: 8 }).map((_, index) => (
+          <Skeleton key={index} className="h-9 w-24 rounded-full" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -186,11 +253,12 @@ function ResultsSkeleton() {
           key={index}
           className="overflow-hidden rounded-lg border border-border bg-surface"
         >
-          <Skeleton className="aspect-video w-full rounded-none" />
-          <div className="space-y-2 p-4">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-4 w-24" />
+          <Skeleton className="aspect-[16/10] w-full rounded-none" />
+          <div className="space-y-2 p-5">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-10 w-full" />
           </div>
         </div>
       ))}
@@ -207,17 +275,17 @@ export default function SearchPage({
     <PublicShell>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Cari Kost
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Cari Kost di Padang
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Pilih kecamatan untuk mempersempit hasil pencarian.
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+            Cari berdasarkan nama kost, jalan, atau kecamatan.
           </p>
         </div>
 
         {/* `searchParams` is runtime data — must resolve inside Suspense. */}
-        <Suspense fallback={<FilterSkeleton />}>
-          <DistrictFilter searchParams={searchParams} />
+        <Suspense fallback={<ControlsSkeleton />}>
+          <SearchControls searchParams={searchParams} />
         </Suspense>
 
         <Suspense fallback={<ResultsSkeleton />}>

@@ -187,6 +187,10 @@ export function RegisterForm() {
           Masuk
         </Link>
       </p>
+
+      <p className="text-center text-xs text-muted-foreground">
+        Kami akan mengirim tautan verifikasi ke email Anda setelah mendaftar.
+      </p>
     </form>
   );
 }

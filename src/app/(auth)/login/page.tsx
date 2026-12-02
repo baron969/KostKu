@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AuthShell } from "@/components/layouts/auth-shell";
+import { Alert } from "@/components/ui/feedback";
 import { LoginForm } from "@/modules/auth/components/login-form";
 import { getSession } from "@/lib/session";
 import { ROLE_HOME, type Role } from "@/lib/permissions";
@@ -15,7 +16,7 @@ export const instant = false;
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>;
+  searchParams: Promise<{ redirectTo?: string; reset?: string }>;
 }) {
   const session = await getSession();
 
@@ -23,30 +24,24 @@ export default async function LoginPage({
     redirect(ROLE_HOME[session.user.role as Role] ?? "/dashboard");
   }
 
-  const { redirectTo } = await searchParams;
+  const { redirectTo, reset } = await searchParams;
 
   return (
-    <main
-      id="main-content"
-      className="mx-auto flex w-full max-w-narrow flex-1 flex-col justify-center px-4 py-12"
+    <AuthShell
+      title="Masuk ke KostKU"
+      description="Temukan atau kelola kost Anda di Kota Padang."
     >
-      <Link
-        href="/"
-        className="mb-8 text-lg font-bold tracking-tight text-primary"
-      >
-        KostKU
-      </Link>
-
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Masuk ke KostKU
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Temukan atau kelola kost Anda di Kota Padang.
-        </p>
-      </div>
+      {reset === "1" ? (
+        <Alert
+          tone="success"
+          title="Password berhasil diperbarui"
+          className="mb-4"
+        >
+          Silakan masuk dengan password baru Anda.
+        </Alert>
+      ) : null}
 
       <LoginForm redirectTo={redirectTo} />
-    </main>
+    </AuthShell>
   );
 }

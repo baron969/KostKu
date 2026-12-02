@@ -120,9 +120,7 @@ enum ReportStatus {
   CLOSED
 }
 
-// ═════════════════════════════════════════════════════════════
 // AUTHENTICATION  (Better Auth managed)
-// ═════════════════════════════════════════════════════════════
 
 model User {
   id            String     @id @db.Char(36)

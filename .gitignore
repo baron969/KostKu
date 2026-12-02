@@ -43,6 +43,9 @@ yarn-error.log*
 # local build output captured for review
 /build.log
 
+# development email outbox (password reset / verification links)
+/tmp/email-outbox/
+
 # vercel
 .vercel
 

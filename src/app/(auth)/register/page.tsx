@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AuthShell } from "@/components/layouts/auth-shell";
 import { RegisterForm } from "@/modules/auth/components/register-form";
 import { getSession } from "@/lib/session";
 import { ROLE_HOME, type Role } from "@/lib/permissions";
@@ -20,27 +20,11 @@ export default async function RegisterPage() {
   }
 
   return (
-    <main
-      id="main-content"
-      className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12"
+    <AuthShell
+      title="Buat Akun KostKU"
+      description="Pilih jenis akun sesuai kebutuhan Anda."
     >
-      <Link
-        href="/"
-        className="mb-8 text-lg font-bold tracking-tight text-primary"
-      >
-        KostKU
-      </Link>
-
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          Buat Akun KostKU
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Pilih jenis akun sesuai kebutuhan Anda.
-        </p>
-      </div>
-
       <RegisterForm />
-    </main>
+    </AuthShell>
   );
 }

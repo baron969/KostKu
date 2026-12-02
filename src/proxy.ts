@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getSessionCookie } from "better-auth/cookies";
-import { AUTH_ROUTE_PREFIXES, PROTECTED_ROUTE_ROLES } from "@/lib/permissions";
+import { PROTECTED_ROUTE_ROLES } from "@/lib/permissions";
 
 /**
  * Next.js 16 renamed `middleware.ts` → `proxy.ts`.
@@ -26,10 +26,6 @@ export function proxy(request: NextRequest) {
     (route) => pathname === route.prefix || pathname.startsWith(`${route.prefix}/`),
   );
 
-  const isAuthRoute = AUTH_ROUTE_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  );
-
   // ── Unauthenticated visitor hitting a protected area ──────────
   if (protectedRoute && !sessionCookie) {
     const loginUrl = new URL("/login", request.url);
@@ -39,17 +35,10 @@ export function proxy(request: NextRequest) {
 
   // ── Authenticated user on a protected area: let the page's own
   //    server-side guard resolve the role (authoritative check).
-  if (protectedRoute && sessionCookie) {
-    return NextResponse.next();
-  }
-
-  // ── Auth pages: bounce signed-in users to their dashboard.
-  //    Role is resolved server-side on the target page, so here we only
-  //    send them to the generic post-login router.
-  if (isAuthRoute && sessionCookie) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
+  //
+  // Auth pages are also left alone: a tampered/revoked cookie still *looks*
+  // present here, so redirecting `/login` → `/dashboard` would loop once the
+  // server-side guard rejects it. The pages call `getSession()` themselves.
   return NextResponse.next();
 }
 

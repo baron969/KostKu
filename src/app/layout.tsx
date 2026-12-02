@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
+import { env } from "@/lib/env";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
-/**
- * Plus Jakarta Sans for UI text: commissioned for Jakarta's civic identity,
- * and its tall x-height keeps small Indonesian copy legible at 12–14px.
- * Geist Mono is retained for tabular figures and codes only.
- */
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
@@ -21,17 +18,35 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
   title: {
-    default: "KostKU — Marketplace Kost Kota Padang",
+    default: "KostKU — Katalog Kost Kota Padang",
     template: "%s | KostKU",
   },
-  description:
-    "Temukan kost terbaik di Kota Padang. Cari berdasarkan kecamatan, harga, fasilitas, dan ketersediaan kamar.",
-  applicationName: "KostKU",
+  description: SITE.description,
+  applicationName: SITE.name,
+  category: "travel",
   openGraph: {
     locale: "id_ID",
     type: "website",
-    siteName: "KostKU",
+    siteName: SITE.name,
+    url: "/",
+    title: "KostKU — Katalog Kost Kota Padang",
+    description: SITE.description,
+    images: [
+      {
+        url: "/og/kostku-og.png",
+        width: 1200,
+        height: 630,
+        alt: "KostKU — Katalog Kost Kota Padang",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KostKU — Katalog Kost Kota Padang",
+    description: SITE.description,
+    images: ["/og/kostku-og.png"],
   },
 };
 

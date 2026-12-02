@@ -70,6 +70,15 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         )}
       </Field>
 
+      <div className="-mt-2 text-right">
+        <Link
+          href="/forgot-password"
+          className="text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+        >
+          Lupa password?
+        </Link>
+      </div>
+
       <Button type="submit" className="w-full" isLoading={isPending} loadingLabel="Memproses">
         Masuk
       </Button>
@@ -81,6 +90,16 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
         >
           Daftar
+        </Link>
+      </p>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Belum menerima email verifikasi?{" "}
+        <Link
+          href="/verify-email"
+          className="font-medium text-primary underline underline-offset-4 hover:text-primary/80"
+        >
+          Kirim ulang
         </Link>
       </p>
     </form>

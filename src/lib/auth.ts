@@ -3,6 +3,7 @@ import { prismaAdapter } from "@better-auth/prisma-adapter";
 import { nextCookies } from "better-auth/next-js";
 
 import { env } from "@/lib/env";
+import { passwordResetEmail, sendEmail, verificationEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 
 export const auth = betterAuth({
@@ -15,12 +16,70 @@ export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
 
+  // Restrict post-auth redirects/callbacks to our own origins. Better Auth
+  // validates callbackURL and redirectTo against this list.
+  trustedOrigins: Array.from(
+    new Set([env.NEXT_PUBLIC_APP_URL, env.BETTER_AUTH_URL]),
+  ),
+
   emailAndPassword: {
     enabled: true,
-    // Email verification is not part of MVP baseline (PRD §15).
+    // Verification is available but not required for the MVP baseline. This
+    // keeps existing accounts usable while new accounts can verify their
+    // address from the link sent on sign-up.
     requireEmailVerification: false,
     minPasswordLength: 8,
     maxPasswordLength: 128,
+    resetPasswordTokenExpiresIn: 60 * 60, // 1 hour, single use
+    // A stolen session must not survive a password reset.
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      const template = passwordResetEmail({
+        name: user.name,
+        url,
+      });
+
+      try {
+        await sendEmail({
+          to: user.email,
+          subject: template.subject,
+          text: template.text,
+          html: template.html,
+        });
+      } catch (error) {
+        // Do not turn a mail outage into account enumeration or a 500 for the
+        // requester. The server log still records the failure for operators.
+        console.error("[auth] Failed to send password reset email", error);
+      }
+    },
+  },
+
+  emailVerification: {
+    // New accounts receive a verification link. Enforcement stays off so an
+    // email outage cannot lock users out of the MVP.
+    sendOnSignUp: true,
+    autoSignInAfterVerification: false,
+    expiresIn: 60 * 60 * 24, // 24 hours
+    sendVerificationEmail: async ({ user, url }) => {
+      const template = verificationEmail({
+        name: user.name,
+        url,
+      });
+
+      try {
+        await sendEmail({
+          to: user.email,
+          subject: template.subject,
+          text: template.text,
+          html: template.html,
+        });
+      } catch (error) {
+        console.error("[auth] Failed to send verification email", error);
+      }
+    },
+    afterEmailVerification: async (user) => {
+      console.info(`[auth] Email verified for user ${user.id}`);
+    },
   },
 
   session: {
@@ -29,6 +88,24 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       maxAge: 60 * 5,
+    },
+  },
+
+  rateLimit: {
+    // Better Auth disables rate limiting in development by default. Enable it
+    // everywhere so the protection is exercised in tests too.
+    enabled: true,
+    window: 60,
+    max: 100,
+    // Memory storage is per-process. A single-instance deployment is covered;
+    // multi-instance deployments must switch to shared storage.
+    storage: "memory",
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 300, max: 5 },
+      "/request-password-reset": { window: 300, max: 3 },
+      "/reset-password": { window: 300, max: 5 },
+      "/send-verification-email": { window: 300, max: 3 },
     },
   },
 
@@ -62,6 +139,10 @@ export const auth = betterAuth({
       joins: true,
     },
     cookiePrefix: "kostku",
+    // `Secure` is automatic when the configured base URL is HTTPS. Tie it to
+    // the URL (not NODE_ENV) so a local production build over HTTP can still
+    // be exercised without weakening a real HTTPS deployment.
+    useSecureCookies: new URL(env.BETTER_AUTH_URL).protocol === "https:",
   },
 
   // Must be last: lets Server Actions set auth cookies.
