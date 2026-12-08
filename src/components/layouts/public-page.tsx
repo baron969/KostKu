@@ -29,7 +29,7 @@ export function PublicPage({
       <div className="mx-auto max-w-5xl">
         <header className="max-w-3xl border-b border-border pb-9">
           {meta ? (
-            <p className="font-mono text-xs text-muted-foreground">{meta}</p>
+            <p className="text-xs text-muted-foreground">{meta}</p>
           ) : null}
           <h1 className="type-section mt-2 text-primary sm:mt-3">{title}</h1>
           <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
@@ -59,7 +59,7 @@ export function PageSection({
     <section aria-labelledby={id} className="scroll-mt-24">
       <h2
         id={id}
-        className="text-xl font-semibold tracking-tight text-foreground"
+        className="text-lg font-semibold tracking-tight text-foreground"
       >
         {title}
       </h2>
@@ -76,17 +76,22 @@ export function StepList({
   steps: { title: string; description: string }[];
 }) {
   return (
-    <ol className="space-y-5">
+    <ol className="divide-y divide-border border-y border-border">
       {steps.map((step, index) => (
-        <li key={step.title} className="flex gap-4">
+        <li
+          key={step.title}
+          className="grid grid-cols-[2rem_1fr] gap-4 py-5 first:pt-4 last:pb-4"
+        >
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-peach/25 font-mono text-sm font-medium tabular-nums text-terra-text"
+            className="font-display text-xl leading-none tabular-nums text-terra-text"
           >
             {index + 1}
           </span>
           <div className="min-w-0">
-            <h3 className="font-semibold text-foreground">{step.title}</h3>
+            <h3 className="text-[0.9375rem] font-semibold text-foreground">
+              {step.title}
+            </h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               {step.description}
             </p>

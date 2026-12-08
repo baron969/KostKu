@@ -29,9 +29,12 @@ function AccountActions({ session }: { session: boolean }) {
 
   return (
     <>
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/login">Masuk</Link>
-      </Button>
+      <Link
+        href="/login"
+        className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:text-terra-text"
+      >
+        Masuk
+      </Link>
       <Button asChild size="sm">
         <Link href="/register">Daftar</Link>
       </Button>
@@ -64,7 +67,7 @@ export function Wordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-baseline gap-1 text-lg font-bold tracking-tight text-primary",
+        "inline-flex items-baseline gap-1.5 text-lg font-semibold tracking-tight text-primary",
         className,
       )}
     >
@@ -148,7 +151,7 @@ export function PublicFooter() {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               {SITE.description}
             </p>
-            <p className="mt-4 font-mono text-xs text-muted-foreground">
+            <p className="mt-4 text-xs text-muted-foreground">
               {SITE.city}, {SITE.region}
             </p>
           </div>

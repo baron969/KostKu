@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import type { Metadata } from "next";
-import { ArrowRight, Building2, Check, MapPin } from "lucide-react";
+import { Building2, Check, MapPin } from "lucide-react";
 
 import { PublicShell } from "@/components/layouts/public-shell";
 import { RoofMotif } from "@/components/public/roof-motif";
-import { Reveal } from "@/components/shared/reveal";
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/lib/env";
 import { publicPageMetadata } from "@/lib/seo";
@@ -94,7 +93,7 @@ function SectionHeading({ id, children }: { id: string; children: string }) {
   return (
     <h2
       id={id}
-      className="text-lg font-semibold tracking-tight text-foreground"
+      className="text-base font-semibold tracking-tight text-foreground"
     >
       {children}
     </h2>
@@ -107,8 +106,8 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
       <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-muted">
         <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-primary/15" />
         <span className="relative flex flex-col items-center gap-1.5 text-muted-foreground">
-          <Building2 className="size-7" aria-hidden="true" />
-          <span className="font-mono text-xs">Foto belum tersedia</span>
+          <Building2 className="size-[18px]" aria-hidden="true" />
+          <span className="text-xs">Foto belum tersedia</span>
         </span>
       </div>
     );
@@ -122,14 +121,14 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
   if (thumbnails.length === 0) {
     return (
       <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-border bg-surface-muted">
-        <div className="image-reveal absolute inset-0">
+        <div className="media-in absolute inset-0">
           <Image
             src={primary.imageUrl}
             alt={`${property.name} — foto 1`}
             fill
             priority
             sizes="(min-width: 1024px) 60rem, 100vw"
-            className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+            className="object-cover"
             unoptimized={primary.imageUrl.endsWith(".svg")}
           />
         </div>
@@ -138,23 +137,23 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
   }
 
   return (
-    <div className="grid gap-2 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <div className="grid gap-3 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface-muted sm:aspect-[16/11]">
-        <div className="image-reveal absolute inset-0">
+        <div className="media-in absolute inset-0">
           <Image
             src={primary.imageUrl}
             alt={`${property.name} — foto 1`}
             fill
             priority
             sizes="(min-width: 1024px) 44rem, 100vw"
-            className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+            className="object-cover"
             unoptimized={primary.imageUrl.endsWith(".svg")}
           />
         </div>
       </div>
 
       <ul
-        className={`grid gap-2 sm:grid-cols-1 ${
+        className={`grid gap-3 sm:grid-cols-1 ${
           thumbnails.length === 1 ? "grid-cols-1" : "grid-cols-2"
         }`}
       >
@@ -163,13 +162,13 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
             key={`${image.imageUrl}-${index}`}
             className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-surface-muted"
           >
-            <div className="image-reveal absolute inset-0">
+            <div className="media-in absolute inset-0">
               <Image
                 src={image.imageUrl}
                 alt={`${property.name} — foto ${index + 2}`}
                 fill
                 sizes="(min-width: 1024px) 20rem, 45vw"
-                className="object-cover transition-transform duration-700 ease-soft hover:scale-[1.03]"
+                className="object-cover"
                 unoptimized={image.imageUrl.endsWith(".svg")}
               />
             </div>
@@ -223,9 +222,9 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <Link
             href={`/search?district=${property.district.slug}`}
-            className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-terra-text"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-terra-text"
           >
-            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <MapPin className="size-4 shrink-0" aria-hidden="true" />
             {property.district.name}
           </Link>
           <Badge tone="primary">{boardingLabel}</Badge>
@@ -235,23 +234,21 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
           {property.address}
         </p>
         {property.owner.name ? (
-          <p className="font-mono text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Dikelola oleh {property.owner.name}
           </p>
         ) : null}
       </header>
 
-      <Reveal delay={80}>
-        <PropertyGallery property={property} />
-      </Reveal>
+      <PropertyGallery property={property} />
 
       {/* Main information column, plus a summary panel on desktop so price and
           availability stay visible while reading (design.md §7.3). */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
-        <div className="min-w-0 space-y-9">
+        <div className="min-w-0 space-y-10">
           <section aria-labelledby="deskripsi">
             <SectionHeading id="deskripsi">Deskripsi</SectionHeading>
-            <p className="mt-3 text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+            <p className="mt-4 text-[0.9375rem] leading-[1.7] whitespace-pre-line text-muted-foreground">
               {property.description}
             </p>
           </section>
@@ -259,11 +256,11 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
           {property.facilities.length > 0 ? (
             <section aria-labelledby="fasilitas">
               <SectionHeading id="fasilitas">Fasilitas</SectionHeading>
-              <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <ul className="mt-4 grid grid-cols-1 gap-x-10 sm:grid-cols-2">
                 {property.facilities.map(({ facility }) => (
                   <li
                     key={facility.name}
-                    className="flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-2.5 text-sm"
+                    className="flex items-center gap-2.5 border-b border-border py-3 text-sm"
                   >
                     <Check
                       className="size-4 shrink-0 text-success-foreground"
@@ -279,9 +276,9 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
           {property.rules.length > 0 ? (
             <section aria-labelledby="aturan">
               <SectionHeading id="aturan">Aturan Kost</SectionHeading>
-              <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
+              <ul className="mt-4 divide-y divide-border border-y border-border">
                 {property.rules.map((rule) => (
-                  <li key={rule.title} className="px-4 py-3.5 text-sm">
+                  <li key={rule.title} className="py-4 text-sm">
                     <p className="font-medium text-foreground">{rule.title}</p>
                     <p className="mt-1 leading-relaxed text-muted-foreground">
                       {rule.description}
@@ -295,30 +292,27 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
           <section aria-labelledby="kamar">
             <SectionHeading id="kamar">Kamar &amp; Harga</SectionHeading>
             {property.rooms.length === 0 ? (
-              <p className="mt-3 text-sm text-muted-foreground">
+              <p className="mt-4 text-sm text-muted-foreground">
                 Belum ada kamar yang terdaftar.
               </p>
             ) : (
-              <ul className="mt-3 space-y-3">
+              <ul className="mt-4 divide-y divide-border border-y border-border">
                 {property.rooms.map((room) => (
-                  <li
-                    key={room.id}
-                    className="rounded-lg border border-border bg-surface p-4 sm:p-5"
-                  >
-                    <p className="font-semibold text-foreground">{room.name}</p>
+                  <li key={room.id} className="py-5">
+                    <p className="font-medium text-foreground">{room.name}</p>
                     {room.description ? (
                       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                         {room.description}
                       </p>
                     ) : null}
                     {room.rentalOptions.length > 0 ? (
-                      <dl className="mt-3.5 divide-y divide-border border-t border-border">
+                      <dl className="mt-3 space-y-1.5">
                         {room.rentalOptions.map((option) => (
                           <div
                             key={option.durationMonths}
-                            className="flex items-start justify-between gap-4 py-2.5 text-sm"
+                            className="flex items-baseline justify-between gap-4 text-sm"
                           >
-                            <dt className="font-mono text-xs text-muted-foreground">
+                            <dt className="text-muted-foreground">
                               {option.durationMonths} bulan
                             </dt>
                             <dd className="text-right">
@@ -326,7 +320,7 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
                                 {rupiah(option.price)}
                               </span>
                               {Number(option.dpAmount) > 0 ? (
-                                <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
+                                <span className="mt-0.5 block text-xs text-muted-foreground">
                                   DP {rupiah(option.dpAmount)}
                                 </span>
                               ) : null}
@@ -347,14 +341,14 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
         </div>
 
         {/* Summary panel. Only recorded values appear here; there is no booking
-            or contact CTA because that flow does not exist yet (design.md §7.3). */}
+            or contact CTA because that flow does not exist yet (design.md §14.3). */}
         <aside className="lg:sticky lg:top-24">
-          <div className="rounded-lg border border-border bg-paper p-5">
-            <p className="font-mono text-xs text-muted-foreground">
+          <div className="rounded-xl border border-border bg-paper p-5">
+            <p className="text-xs text-muted-foreground">
               {cheapest ? "Harga mulai dari" : "Harga"}
             </p>
             {cheapest ? (
-              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+              <p className="mt-1.5 text-[1.75rem] leading-none font-medium tracking-tight tabular-nums text-foreground">
                 {rupiah(cheapest.price)}
                 <span className="text-sm font-normal text-muted-foreground">
                   {" "}
@@ -396,13 +390,9 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
 
           <Link
             href={`/search?district=${property.district.slug}`}
-            className="group mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-terra-text transition-colors hover:text-terra"
+            className="mt-4 inline-flex text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra"
           >
             Lihat kost lain di {property.district.name}
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 transition-transform duration-200 ease-soft group-hover:translate-x-0.5"
-            />
           </Link>
         </aside>
       </div>

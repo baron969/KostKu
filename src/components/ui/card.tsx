@@ -19,7 +19,7 @@ export type CardProps = ComponentProps<"div"> & {
 
 const variants = {
   outline: "border border-border bg-surface",
-  raised: "border border-border bg-surface shadow-sm",
+  raised: "border border-border bg-surface shadow-xs",
   muted: "border border-transparent bg-surface-muted",
   /** Warm panel for editorial summaries and side notes. */
   paper: "border border-border bg-paper",
@@ -38,7 +38,7 @@ export function Card({
         "rounded-lg",
         variants[variant],
         interactive &&
-          "transition-all duration-200 ease-soft hover:-translate-y-0.5 hover:border-border-strong hover:shadow-sm focus-within:border-border-strong",
+          "transition-[border-color,background-color] duration-150 ease-soft hover:border-border-strong hover:bg-accent/40 focus-within:border-border-strong",
         className,
       )}
       {...props}
@@ -50,7 +50,7 @@ export function CardHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="card-header"
-      className={cn("flex flex-col gap-1 px-4 pt-4 pb-3 sm:px-5", className)}
+      className={cn("flex flex-col gap-1 px-5 pt-5 pb-3", className)}
       {...props}
     />
   );
@@ -61,7 +61,7 @@ export function CardTitle({ className, ...props }: ComponentProps<"h3">) {
     <h3
       data-slot="card-title"
       className={cn(
-        "text-base font-semibold tracking-tight text-foreground",
+        "text-[0.9375rem] font-semibold tracking-tight text-foreground",
         className,
       )}
       {...props}
@@ -83,7 +83,7 @@ export function CardContent({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="card-content"
-      className={cn("px-4 pb-4 sm:px-5 sm:pb-5", className)}
+      className={cn("px-5 pb-5", className)}
       {...props}
     />
   );
@@ -94,7 +94,7 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex flex-wrap items-center gap-2 border-t border-border px-4 py-3 sm:px-5",
+        "flex flex-wrap items-center gap-2 border-t border-border px-5 py-3.5",
         className,
       )}
       {...props}
@@ -106,39 +106,32 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
  * StatCard — the dashboard metric tile.
  *
  * A label, a figure, and an optional hint. No sparklines, no mini bars, no
- * decorative icon fill: the number is the content (design.md §6.7 and the
- * unslop stat-card rule). `value` uses tabular figures so digits never jitter
- * between loading and loaded states.
+ * decorative icon fill: the number is the content (design.md §7.2 and the
+ * unslop stat-card rule). The `icon` prop remains for API compatibility but is
+ * deliberately not rendered. `value` uses tabular figures so digits never
+ * jitter between loading and loaded states.
  */
 export function StatCard({
   label,
   value,
   hint,
-  icon,
   href,
   className,
 }: {
   label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
+  /** Kept for call-site compatibility; stat cards are number-only. */
   icon?: ReactNode;
   href?: string;
   className?: string;
 }) {
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        {icon ? (
-          <span
-            aria-hidden="true"
-            className="shrink-0 text-muted-foreground [&_svg]:size-4"
-          >
-            {icon}
-          </span>
-        ) : null}
-      </div>
-      <p className="mt-2 text-3xl leading-none font-semibold tracking-tight tabular-nums text-primary">
+      <p className="text-[0.8125rem] leading-5 text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-2 text-[1.75rem] leading-none font-medium tracking-tight tabular-nums text-foreground sm:text-[2rem]">
         {value}
       </p>
       {hint ? (
@@ -154,8 +147,8 @@ export function StatCard({
       <a
         href={href}
         className={cn(
-          "block rounded-lg border border-border bg-surface p-4 transition-all duration-200 ease-soft sm:p-5",
-          "hover:-translate-y-0.5 hover:border-border-strong hover:bg-accent/30 hover:shadow-sm",
+          "block rounded-lg border border-border bg-surface p-5",
+          "transition-[border-color,background-color] duration-150 ease-soft hover:border-border-strong hover:bg-accent/40",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-page",
           className,
         )}
@@ -168,7 +161,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-surface p-4 sm:p-5",
+        "rounded-lg border border-border bg-surface p-5",
         className,
       )}
     >

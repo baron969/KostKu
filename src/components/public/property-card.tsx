@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Building2, MapPin } from "lucide-react";
+import { Building2, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { RoofMotif } from "./roof-motif";
@@ -59,17 +59,17 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
     <div className="h-full">
       <Link
         href={`/kost/${property.slug}`}
-        className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-300 ease-soft hover:-translate-y-1 hover:border-border-strong hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[border-color,background-color] duration-150 ease-soft hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface-muted">
           {cover ? (
-            <div className="image-reveal absolute inset-0">
+            <div className="absolute inset-0">
               <Image
                 src={cover}
                 alt={`${property.name}, ${boardingLabel} di ${property.district.name}`}
                 fill
                 sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-                className="object-cover transition-transform duration-700 ease-soft group-hover:scale-[1.04]"
+                className="object-cover"
                 unoptimized={cover.endsWith(".svg")}
               />
             </div>
@@ -77,23 +77,23 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
             <div className="flex h-full items-center justify-center">
               <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-primary/15" />
               <span className="relative flex flex-col items-center gap-1.5 text-muted-foreground">
-                <Building2 className="size-6" aria-hidden="true" />
-                <span className="font-mono text-xs">Foto belum tersedia</span>
+                <Building2 className="size-[18px]" aria-hidden="true" />
+                <span className="text-xs">Foto belum tersedia</span>
               </span>
             </div>
           )}
 
-          <span className="absolute top-3 left-3 rounded-full bg-surface/95 px-2.5 py-1 font-mono text-[0.6875rem] text-foreground ring-1 ring-border backdrop-blur-sm">
+          <span className="absolute top-3 left-3 rounded-sm bg-surface/95 px-2 py-1 text-xs text-foreground ring-1 ring-border backdrop-blur-sm">
             {boardingLabel}
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <p className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
-            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+        <div className="flex flex-1 flex-col p-5">
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="size-4 shrink-0" aria-hidden="true" />
             {property.district.name}
           </p>
-          <h3 className="mt-2 text-base leading-snug font-semibold tracking-tight text-foreground">
+          <h3 className="mt-2 text-[0.9375rem] leading-snug font-semibold tracking-tight text-foreground">
             {property.name}
           </h3>
           <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
@@ -119,10 +119,8 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
             <div>
               {cheapest ? (
                 <>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    Mulai dari
-                  </p>
-                  <p className="mt-0.5 text-base font-semibold tabular-nums text-primary">
+                  <p className="text-xs text-muted-foreground">Mulai dari</p>
+                  <p className="mt-0.5 text-[1.0625rem] font-medium tabular-nums text-foreground">
                     Rp{Number(cheapest.price).toLocaleString("id-ID")}
                     <span className="text-xs font-normal text-muted-foreground">
                       {" "}
@@ -136,12 +134,8 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
                 </p>
               )}
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-terra-text">
+            <span className="shrink-0 text-sm font-medium text-terra-text transition-colors duration-150 group-hover:text-terra">
               Lihat detail
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-3.5 transition-transform duration-200 ease-soft group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
             </span>
           </div>
         </div>

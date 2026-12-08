@@ -33,114 +33,114 @@ export default function GlobalError({
           padding: "1.5rem",
         }}
       >
-        <main
-          id="main-content"
-          style={{
-            width: "100%",
-            maxWidth: "32rem",
-            border: "1px solid rgba(24, 50, 76, 0.16)",
-            borderRadius: "0.75rem",
-            backgroundColor: "#ffffff",
-            padding: "2rem",
-            textAlign: "center",
-          }}
-        >
-          <p
+          <main
+            id="main-content"
             style={{
-              margin: 0,
-              fontSize: "0.875rem",
-              fontWeight: 700,
-              color: "#18324c",
-              letterSpacing: "-0.01em",
+              width: "100%",
+              maxWidth: "32rem",
+              border: "1px solid rgba(24, 50, 76, 0.08)",
+              borderRadius: "1rem",
+              backgroundColor: "#fdfbf7",
+              padding: "2rem",
+              textAlign: "center",
             }}
           >
-            KostKU
-          </p>
+            <p
+              style={{
+                margin: 0,
+                fontSize: "0.875rem",
+                fontWeight: 600,
+                color: "#18324c",
+                letterSpacing: "-0.01em",
+              }}
+            >
+              KostKU
+            </p>
 
-          <h1
-            role="alert"
-            style={{
-              margin: "1rem 0 0",
-              fontSize: "1.5rem",
-              lineHeight: 1.25,
-              letterSpacing: "-0.02em",
-            }}
-          >
-            Terjadi kesalahan
-          </h1>
+            <h1
+              role="alert"
+              style={{
+                margin: "1rem 0 0",
+                fontSize: "1.5rem",
+                lineHeight: 1.25,
+                fontWeight: 500,
+                letterSpacing: "-0.02em",
+              }}
+            >
+              Terjadi kesalahan
+            </h1>
 
-          <p
-            style={{
-              margin: "0.5rem 0 0",
-              fontSize: "0.875rem",
-              lineHeight: 1.6,
-              color: "#596978",
-            }}
-          >
-            Aplikasi gagal memuat halaman ini. Silakan coba lagi. Jika masalah
-            berlanjut, hubungi tim KostKU.
-          </p>
-
-          {error.digest ? (
             <p
               style={{
                 margin: "0.5rem 0 0",
-                fontFamily: "ui-monospace, monospace",
-                fontSize: "0.75rem",
-                color: "#596978",
+                fontSize: "0.875rem",
+                lineHeight: 1.6,
+                color: "#5e554a",
               }}
             >
-              Kode kesalahan: {error.digest}
+              Aplikasi gagal memuat halaman ini. Silakan coba lagi. Jika masalah
+              berlanjut, hubungi tim KostKU.
             </p>
-          ) : null}
 
-          <div
-            style={{
-              marginTop: "1.5rem",
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "center",
-              gap: "0.5rem",
-            }}
-          >
-            <button
-              type="button"
-              onClick={reset}
+            {error.digest ? (
+              <p
+                style={{
+                  margin: "0.5rem 0 0",
+                  fontSize: "0.75rem",
+                  color: "#5e554a",
+                }}
+              >
+                Kode kesalahan: {error.digest}
+              </p>
+            ) : null}
+
+            <div
               style={{
-                minHeight: "2.5rem",
-                border: "1px solid transparent",
-                borderRadius: "0.625rem",
-                backgroundColor: "#18324c",
-                padding: "0 1rem",
-                color: "#fbf8f2",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                cursor: "pointer",
+                marginTop: "1.5rem",
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "center",
+                gap: "0.5rem",
               }}
             >
-              Coba lagi
-            </button>
+              <button
+                type="button"
+                onClick={reset}
+                style={{
+                  minHeight: "2.5rem",
+                  border: "1px solid transparent",
+                  borderRadius: "0.5rem",
+                  backgroundColor: "#18324c",
+                  padding: "0 1rem",
+                  color: "#fbf8f2",
+                  fontSize: "0.875rem",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                }}
+              >
+                Coba lagi
+              </button>
 
-            <Link
-              href="/"
-              style={{
-                display: "inline-flex",
-                minHeight: "2.5rem",
-                alignItems: "center",
-                border: "1px solid #6f7c8a",
-                borderRadius: "0.625rem",
-                backgroundColor: "#ffffff",
-                padding: "0 1rem",
-                color: "#18324c",
-                fontSize: "0.875rem",
-                fontWeight: 600,
-                textDecoration: "none",
-              }}
-            >
-              Kembali ke beranda
-            </Link>
-          </div>
-        </main>
+              <Link
+                href="/"
+                style={{
+                  display: "inline-flex",
+                  minHeight: "2.5rem",
+                  alignItems: "center",
+                  border: "1px solid #8a8175",
+                  borderRadius: "0.5rem",
+                  backgroundColor: "#fdfbf7",
+                  padding: "0 1rem",
+                  color: "#18324c",
+                  fontSize: "0.875rem",
+                  fontWeight: 500,
+                  textDecoration: "none",
+                }}
+              >
+                Kembali ke beranda
+              </Link>
+            </div>
+          </main>
       </body>
     </html>
   );

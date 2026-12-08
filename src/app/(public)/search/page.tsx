@@ -10,7 +10,6 @@ import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { PropertyCard } from "@/components/public/property-card";
-import { Reveal } from "@/components/shared/reveal";
 import { publicPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
 import { propertyCardSelect } from "@/modules/public/queries";
@@ -60,14 +59,14 @@ async function SearchControls({
   });
 
   const chip =
-    "inline-flex min-h-9 items-center rounded-full border px-3.5 text-sm transition-all duration-200 ease-soft hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    "inline-flex min-h-9 items-center rounded-sm border px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
   return (
     <div className="space-y-4">
       <form
         action="/search"
         method="get"
-        className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end sm:p-5"
+        className="grid gap-4 rounded-xl border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end sm:p-6"
       >
         <div>
           <label htmlFor="search-q" className="text-sm font-medium text-foreground">
@@ -119,7 +118,7 @@ async function SearchControls({
               chip,
               !district
                 ? "border-primary bg-primary font-medium text-primary-foreground"
-                : "border-border-strong bg-surface text-foreground hover:bg-accent",
+                : "border-border bg-surface text-foreground hover:bg-accent",
             )}
           >
             Semua
@@ -136,7 +135,7 @@ async function SearchControls({
                   chip,
                   active
                     ? "border-primary bg-primary font-medium text-primary-foreground"
-                    : "border-border-strong bg-surface text-foreground hover:bg-accent",
+                    : "border-border bg-surface text-foreground hover:bg-accent",
                 )}
               >
                 {item.name}
@@ -207,16 +206,14 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="space-y-4">
-      <p className="font-mono text-xs text-muted-foreground" role="status">
+      <p className="text-sm text-muted-foreground" role="status">
         Menampilkan {properties.length} kost
         {keyword ? ` untuk “${keyword}”` : ""}.
       </p>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {properties.map((property, index) => (
+        {properties.map((property) => (
           <li key={property.id} className="h-full">
-            <Reveal delay={Math.min(index, 5) * 60} className="h-full">
-              <PropertyCard property={property} />
-            </Reveal>
+            <PropertyCard property={property} />
           </li>
         ))}
       </ul>
@@ -228,7 +225,7 @@ function ControlsSkeleton() {
   return (
     <div role="status" aria-busy="true" className="space-y-4">
       <span className="sr-only">Memuat filter</span>
-      <div className="grid gap-4 rounded-lg border border-border bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end sm:p-5">
+      <div className="grid gap-4 rounded-xl border border-border bg-surface p-5 sm:grid-cols-[minmax(0,1fr)_14rem_auto] sm:items-end sm:p-6">
         <div className="space-y-2">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-10 w-full" />
@@ -241,7 +238,7 @@ function ControlsSkeleton() {
       </div>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: 8 }).map((_, index) => (
-          <Skeleton key={index} className="h-9 w-24 rounded-full" />
+          <Skeleton key={index} className="h-9 w-24 rounded-sm" />
         ))}
       </div>
     </div>
@@ -283,11 +280,7 @@ export default function SearchPage({
     <PublicShell>
       <div className="space-y-6">
         <div>
-          <p className="flex items-center gap-2 font-mono text-xs text-terra-text">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-terra" />
-            Katalog Kota Padang
-          </p>
-          <h1 className="type-section mt-3 text-primary">Cari Kost di Padang</h1>
+          <h1 className="type-section text-primary">Cari kost di Padang</h1>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">
             Cari berdasarkan nama kost, jalan, atau kecamatan.
           </p>

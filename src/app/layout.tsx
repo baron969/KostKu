@@ -1,14 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google";
 
 import { env } from "@/lib/env";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-// Archivo carries the interface (design.md §4.2). Loaded once here and exposed
-// as a CSS variable so `--font-sans` can reference it.
-const archivo = Archivo({
-  variable: "--font-archivo",
+// Instrument Sans carries the interface; Newsreader is reserved for hero and
+// editorial headlines (design.md §5.1). Both are exposed as CSS variables so
+// `--font-sans` and `--font-display` can reference them.
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
   display: "swap",
 });
@@ -56,7 +63,7 @@ export const viewport: Viewport = {
   // Matches --background so mobile browser chrome blends into the page.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#efe9df" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1822" },
+    { media: "(prefers-color-scheme: dark)", color: "#161513" },
   ],
 };
 
@@ -64,14 +71,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${newsreader.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
-        {/* Scroll-reveal starts hidden; without JS nothing would ever show it. */}
-        <noscript>
-          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
-        </noscript>
         <a href="#main-content" className="skip-link">
           Lewati ke konten utama
         </a>

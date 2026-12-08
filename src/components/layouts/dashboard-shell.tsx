@@ -12,8 +12,10 @@ export type { NavSection };
  * the skip-link target and is deliberately *not* `overflow-x-hidden` — hiding
  * overflow masks real layout bugs instead of fixing them.
  *
- * Dashboards use the neutral `page` background rather than the warm wall: the
- * content has to carry the colour here (design.md §3.1, §7.6).
+ * The content area uses the warm light neutral ramp (design.md §4.4/§4.6):
+ * `.app-surface` re-maps the semantic tokens so every child inherits the ink
+ * text, card surface, and 8% hairline without a JSX rewrite. The rail keeps its
+ * own dark surface via `DashboardSidebar`.
  */
 export function DashboardShell({
   sections,
@@ -27,7 +29,7 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-page rail:flex-row">
+    <div className="app-surface flex min-h-screen flex-col bg-page rail:flex-row">
       <DashboardSidebar
         sections={sections}
         userLabel={userLabel}
@@ -35,9 +37,9 @@ export function DashboardShell({
       />
       <main
         id="main-content"
-        className="flex-1 px-4 py-6 sm:px-6 rail:px-8 rail:py-9"
+        className="flex-1 px-5 py-6 sm:px-6 rail:px-8 rail:py-8"
       >
-        <div className="mx-auto w-full max-w-page">{children}</div>
+        <div className="mx-auto w-full max-w-[96rem]">{children}</div>
       </main>
     </div>
   );
@@ -70,13 +72,11 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         {eyebrow ? (
-          <p className="font-mono text-xs text-muted-foreground">{eyebrow}</p>
+          <p className="text-xs text-muted-foreground">{eyebrow}</p>
         ) : null}
-        <h1 className="text-2xl font-semibold tracking-tight text-balance text-foreground sm:text-[1.75rem]">
-          {title}
-        </h1>
+        <h1 className="type-page text-foreground">{title}</h1>
         {description ? (
           <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
             {description}
@@ -100,5 +100,5 @@ export function PageStack({
   children: ReactNode;
   className?: string;
 }) {
-  return <div className={cn("space-y-6", className)}>{children}</div>;
+  return <div className={cn("space-y-8", className)}>{children}</div>;
 }

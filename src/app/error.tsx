@@ -34,7 +34,7 @@ export default function ErrorBoundary({
 
       <h1
         role="alert"
-        className="text-2xl font-semibold tracking-tight text-primary"
+        className="type-page text-primary"
       >
         Terjadi kesalahan
       </h1>
@@ -44,7 +44,7 @@ export default function ErrorBoundary({
       </p>
 
       {error.digest ? (
-        <p className="mt-2 font-mono text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           Kode kesalahan: {error.digest}
         </p>
       ) : null}

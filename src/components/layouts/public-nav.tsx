@@ -7,8 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { SITE } from "@/lib/site";
 
 const NAV_ITEMS = [
-  { href: "/search", label: "Cari Kost" },
-  { href: "/cara-kerja", label: "Cara Kerja" },
+  { href: "/search", label: "Cari kost" },
+  { href: "/cara-kerja", label: "Cara kerja" },
   { href: "/tentang", label: "Tentang" },
   { href: "/faq", label: "FAQ" },
 ] as const;
@@ -20,7 +20,7 @@ export function PublicNav() {
         <Link
           key={item.href}
           href={item.href}
-          className="relative rounded-sm px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground after:absolute after:inset-x-3 after:-bottom-px after:h-px after:origin-left after:scale-x-0 after:bg-terra after:transition-transform after:duration-300 after:ease-soft after:content-[''] hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
+          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
         >
           {item.label}
         </Link>
@@ -99,9 +99,9 @@ export function PublicMobileMenu() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="public-mobile-menu"
-        className="inline-flex size-10 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall md:hidden"
+        className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall md:hidden"
       >
-        <Menu className="size-5" aria-hidden="true" />
+        <Menu className="size-[18px]" aria-hidden="true" />
         <span className="sr-only">Buka menu</span>
       </button>
 
@@ -123,7 +123,7 @@ export function PublicMobileMenu() {
             className="drawer-panel absolute inset-y-0 right-0 flex w-80 max-w-[85vw] flex-col border-l border-border bg-paper shadow-lg"
           >
             <div className="flex h-16 items-center justify-between border-b border-border px-4">
-              <span className="inline-flex items-baseline gap-1 text-lg font-bold tracking-tight text-primary">
+              <span className="inline-flex items-baseline gap-1.5 text-lg font-semibold tracking-tight text-primary">
                 {SITE.name}
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-terra" />
               </span>
@@ -131,9 +131,9 @@ export function PublicMobileMenu() {
                 ref={closeRef}
                 type="button"
                 onClick={closeMenu}
-                className="inline-flex size-10 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
-                <X className="size-5" aria-hidden="true" />
+                <X className="size-[18px]" aria-hidden="true" />
                 <span className="sr-only">Tutup menu</span>
               </button>
             </div>
@@ -144,7 +144,7 @@ export function PublicMobileMenu() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-sm px-3 text-base font-medium text-foreground transition-colors duration-150 hover:bg-accent"
+                  className="flex min-h-11 items-center rounded-md px-3 text-base font-medium text-foreground transition-colors duration-150 hover:bg-accent"
                 >
                   {item.label}
                 </Link>

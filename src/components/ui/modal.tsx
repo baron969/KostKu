@@ -86,7 +86,7 @@ export function Modal({
       }}
       className={cn(
         "w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-0 text-popover-foreground shadow-lg",
-        "backdrop:bg-foreground/40 backdrop:backdrop-blur-[2px]",
+        "backdrop:bg-scrim backdrop:backdrop-blur-[2px]",
         "open:flex open:flex-col",
         sizes[size],
       )}
@@ -111,7 +111,7 @@ export function Modal({
         <button
           type="button"
           onClick={onClose}
-          className="-mt-1 -mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
+          className="-mt-1 -mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
         >
           <X className="size-4" aria-hidden="true" />
           <span className="sr-only">Tutup</span>

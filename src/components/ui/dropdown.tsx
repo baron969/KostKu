@@ -163,7 +163,7 @@ export function DropdownItem({
         context?.close();
       }}
       className={cn(
-        "flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-left text-sm transition-colors duration-150",
+        "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm transition-colors duration-150",
         "hover:bg-accent focus-visible:bg-accent focus-visible:outline-none",
         destructive
           ? "text-danger-foreground hover:bg-danger-soft"
@@ -199,7 +199,7 @@ export function DropdownTriggerButton({
   return (
     <button
       type="button"
-      className="inline-flex h-10 items-center gap-2 rounded-sm border border-border-strong bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent"
+      className="inline-flex h-10 items-center gap-2 rounded-md border border-input bg-surface px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-accent"
       {...props}
     >
       {children}
@@ -230,7 +230,7 @@ export function DropdownCheckboxItem({
         onSelect();
         context?.close();
       }}
-      className="flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-left text-sm text-foreground transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+      className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-foreground transition-colors duration-150 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
     >
       <span className="flex size-4 shrink-0 items-center justify-center">
         {checked ? (

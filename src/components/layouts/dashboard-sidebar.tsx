@@ -66,25 +66,24 @@ export function DashboardSidebar({
   return (
     <>
       {/* ---- Mobile top bar ------------------------------------------- */}
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 border-b border-border bg-surface/95 px-4 backdrop-blur-md rail:hidden">
+      <header className="app-rail sticky top-0 z-40 flex h-16 items-center gap-2 border-b border-rail-border bg-rail px-4 rail:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="dashboard-nav"
-          className="-ml-1.5 flex size-10 shrink-0 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-accent"
+          className="-ml-1.5 flex size-10 shrink-0 items-center justify-center rounded-md text-rail-muted transition-colors duration-150 hover:bg-rail-raised hover:text-rail-foreground"
         >
-          <Menu className="size-5" aria-hidden="true" />
+          <Menu className="size-[18px]" aria-hidden="true" />
           <span className="sr-only">Buka menu navigasi</span>
         </button>
 
         <Link href="/" className="flex min-w-0 items-baseline gap-2">
-          <span className="text-base font-bold tracking-tight text-primary">
+          <span className="inline-flex items-baseline gap-1.5 text-base font-semibold tracking-tight text-rail-foreground">
             {SITE.name}
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-peach" />
           </span>
-          <span className="truncate text-xs text-muted-foreground">
-            {roleLabel}
-          </span>
+          <span className="truncate text-xs text-rail-muted">{roleLabel}</span>
         </Link>
       </header>
 
@@ -93,7 +92,7 @@ export function DashboardSidebar({
         <div
           aria-hidden="true"
           onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-foreground/40 backdrop-blur-[2px] rail:hidden"
+          className="fixed inset-0 z-40 bg-scrim backdrop-blur-[2px] rail:hidden"
         />
       ) : null}
 
@@ -101,44 +100,41 @@ export function DashboardSidebar({
       <aside
         id="dashboard-nav"
         className={cn(
-          // Mobile: off-canvas drawer.
-          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-border bg-surface transition-transform duration-200 ease-out",
+          // Mobile: off-canvas drawer. Desktop: a dark vertical rail.
+          "app-rail fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-rail-border bg-rail transition-transform duration-200 ease-soft",
           "rail:sticky rail:top-0 rail:z-auto rail:h-screen rail:w-64 rail:max-w-none rail:translate-x-0 rail:transition-none",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {/* Drawer header (mobile only). */}
-        <div className="flex items-center justify-between border-b border-border px-4 py-3 rail:hidden">
+        <div className="flex items-center justify-between border-b border-rail-border px-4 py-3 rail:hidden">
           <div className="min-w-0">
-            <p className="text-base font-bold tracking-tight text-primary">
+            <p className="inline-flex items-baseline gap-1.5 text-base font-semibold tracking-tight text-rail-foreground">
               {SITE.name}
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-peach" />
             </p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {roleLabel}
-            </p>
+            <p className="mt-0.5 truncate text-xs text-rail-muted">{roleLabel}</p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground"
+            className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-md text-rail-muted transition-colors duration-150 hover:bg-rail-raised hover:text-rail-foreground"
           >
-            <X className="size-5" aria-hidden="true" />
+            <X className="size-[18px]" aria-hidden="true" />
             <span className="sr-only">Tutup menu</span>
           </button>
         </div>
 
         {/* Rail header (desktop only). */}
-        <div className="hidden border-b border-border px-4 py-4 rail:block">
+        <div className="hidden border-b border-rail-border px-4 py-4 rail:block">
           <Link
             href="/"
-            className="inline-flex items-baseline gap-1 rounded-sm text-base font-bold tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="inline-flex items-baseline gap-1.5 rounded-md text-base font-semibold tracking-tight text-rail-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-rail"
           >
             {SITE.name}
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-terra" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-peach" />
           </Link>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {roleLabel}
-          </p>
+          <p className="mt-1 text-xs text-rail-muted">{roleLabel}</p>
         </div>
 
         <nav
@@ -147,8 +143,8 @@ export function DashboardSidebar({
         >
           {sections.map((section) => (
             <div key={section.title} className="mb-6 last:mb-0">
-              {/* Sentence case, no wide tracking (design.md §4.2). */}
-              <p className="mb-1.5 px-2.5 text-xs font-medium text-muted-foreground">
+              {/* Section label: 24px above, 8px below (design.md §7.1). */}
+              <p className="mb-2 px-2.5 text-xs font-medium text-rail-muted">
                 {section.title}
               </p>
               <ul className="space-y-0.5">
@@ -166,11 +162,11 @@ export function DashboardSidebar({
                         className={cn(
                           // 36px rows with 2px gaps: the densest rhythm in the
                           // app, which is where navigation belongs.
-                          "relative flex min-h-9 items-center rounded-sm px-2.5 text-sm transition-colors duration-150",
-                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
+                          "relative flex min-h-9 items-center rounded-md px-2.5 text-sm transition-colors duration-150",
+                          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-rail",
                           isActive
-                            ? "bg-primary-soft font-medium text-primary-soft-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-terra"
-                            : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                            ? "bg-rail-raised font-medium text-rail-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-peach"
+                            : "text-rail-muted hover:bg-rail-raised/60 hover:text-rail-foreground",
                         )}
                       >
                         {item.label}
@@ -183,21 +179,22 @@ export function DashboardSidebar({
           ))}
         </nav>
 
-        <div className="border-t border-border px-3 py-3">
+        <div className="border-t border-rail-border px-3 py-3">
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-medium text-primary-soft-foreground uppercase"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-rail-raised text-sm font-medium text-rail-foreground uppercase"
             >
               {userLabel.trim().charAt(0) || "?"}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium" title={userLabel}>
+              <p
+                className="truncate text-sm font-medium text-rail-foreground"
+                title={userLabel}
+              >
                 {userLabel}
               </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {roleLabel}
-              </p>
+              <p className="truncate text-xs text-rail-muted">{roleLabel}</p>
             </div>
           </div>
           <form action={logoutAction} className="mt-2.5">
@@ -220,7 +217,7 @@ function LogoutButton() {
     <button
       type="submit"
       disabled={pending}
-      className="flex min-h-9 w-full items-center justify-center rounded-sm border border-border-strong px-3 text-xs font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:opacity-60"
+      className="flex min-h-9 w-full items-center justify-center rounded-md border border-rail-border px-3 text-xs font-medium text-rail-muted transition-colors duration-150 hover:border-rail-muted/40 hover:bg-rail-raised hover:text-rail-foreground disabled:opacity-60"
     >
       {pending ? "Keluar…" : "Keluar"}
     </button>

@@ -94,7 +94,7 @@ export function EmptyState({
       {icon ? (
         <span
           aria-hidden="true"
-          className="mb-4 flex size-11 items-center justify-center rounded-full bg-surface-muted text-muted-foreground [&_svg]:size-5"
+          className="mb-4 flex size-11 items-center justify-center rounded-full bg-surface-muted text-muted-foreground [&_svg]:size-[18px]"
         >
           {icon}
         </span>

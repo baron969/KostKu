@@ -3,11 +3,11 @@
 /*
  * KostKU design tokens.
  *
- * Three layers, per `.opencode/skills/design-system`:
- *   1. Primitive — raw brand values from design.md §4.1, never used directly
- *      in a component.
+ * Three layers, per `.opencode/skills/design.md`:
+ *   1. Primitive — raw values from design.md §4.1 and the warm ramps in §4.4/§4.5.
  *   2. Semantic  — purpose aliases (`--surface`, `--primary`, `--border`).
- *      Components read only this layer, which is what lets light/dark swap.
+ *      Components read only this layer, which is what lets light/dark swap and
+ *      lets `.app-surface` / `.app-rail` re-map a subtree without touching JSX.
  *   3. Component — derived in `@theme inline` as Tailwind utilities.
  *
  * Every foreground/background pair below is measured against WCAG 2.1:
@@ -23,33 +23,44 @@
   color-scheme: light;
 
   /* ---- Primitive: brand (design.md §4.1) -------------------------------- */
-  /* Deep Aegean blue. 12.2:1 on white — the anchor of the whole palette. */
   --kostku-blue: #18324c;
   --kostku-blue-hover: #0f2234;
-  /* Terracotta is an accent, never a status colour. */
   --kostku-terra: #b4532f;
   --kostku-terra-text: #a54c2b;
-  /* Peach only ever sits on a dark blue fill. */
   --kostku-peach: #e9a07f;
   --kostku-cream: #fbf8f2;
 
-  /* ---- Semantic: surfaces ----------------------------------------------- */
-  /* Limewash wall for public pages; neutral page for dashboards. */
+  /* ---- Primitive: warm ramps (design.md §4.4 / §4.5) -------------------- */
+  /* Light */
   --wall: #efe9df;
   --paper: #f7f2e9;
-  --page: #f8f9fb;
+  --page: #f7f4ee;
+  --card: #fdfbf7;
+  --raised: #efe9df;
+  --ink: #1f1b16;
+  --ink-secondary: #5e554a;
+  --ink-muted: #7b7266;
+  --hairline-ink: rgb(31 27 22 / 0.08);
 
+  /* Dark — reserved for the dashboard rail and the dark theme. */
+  --night-deepest: #12110f;
+  --night-page: #161513;
+  --night-card: #1c1a18;
+  --night-raised: #262421;
+  --night-text: #efe9de;
+  --night-secondary: #aaa398;
+  --night-muted: #8a847a;
+
+  /* ---- Semantic: surfaces ----------------------------------------------- */
   --background: var(--wall);
   --foreground: var(--kostku-blue);
 
-  --surface: #ffffff;
+  --surface: var(--card);
   --surface-foreground: var(--kostku-blue);
 
-  /* Recessed surface for skeletons, wells, and inert regions. */
-  --surface-muted: #f2eee6;
+  --surface-muted: var(--raised);
 
-  /* Raised surfaces: popovers, menus, modals. */
-  --popover: #ffffff;
+  --popover: var(--card);
   --popover-foreground: var(--kostku-blue);
 
   /* ---- Semantic: brand -------------------------------------------------- */
@@ -57,21 +68,19 @@
   --primary-hover: var(--kostku-blue-hover);
   --primary-foreground: var(--kostku-cream);
 
-  /* Tint for selected nav rows, soft badges, and highlight panels. */
-  --primary-soft: #e6ebf0;
+  --primary-soft: #e6ebef;
   --primary-soft-foreground: var(--kostku-blue);
 
   --secondary: var(--paper);
   --secondary-foreground: var(--kostku-blue);
 
   /* ---- Semantic: neutral interaction ------------------------------------ */
-  /* Hover/focus fill for ghost + outline controls. */
-  --accent: #ece7dd;
+  --accent: #eae4d9;
   --accent-foreground: var(--kostku-blue);
 
-  --muted: #efeae1;
-  /* 4.70:1 on --wall and 5.67:1 on --surface. */
-  --muted-foreground: #596978;
+  --muted: #eae4d9;
+  /* Secondary text from the warm ramp — 5.8:1 on the wall, 7.5:1 on card. */
+  --muted-foreground: var(--ink-secondary);
 
   /* ---- Semantic: accent ------------------------------------------------- */
   --terra: var(--kostku-terra);
@@ -79,23 +88,21 @@
   --peach: var(--kostku-peach);
   --on-primary: var(--kostku-cream);
 
-  /* ---- Semantic: status (design.md §4.1) -------------------------------- */
-  /* `-foreground` variants are text-safe on light surfaces; base values are
-     for fills, dots, and icons where 3:1 (UI) is the requirement. */
-  --danger: #b33a32;
-  --danger-foreground: #9c322b;
-  --danger-soft: #fbeae8;
-  --danger-soft-foreground: #8c2e27;
+  /* ---- Semantic: status (design.md §4.7) -------------------------------- */
+  --danger: #dc2626;
+  --danger-foreground: #b42318;
+  --danger-soft: #fdeceb;
+  --danger-soft-foreground: #991b1b;
 
-  --success: #247a52;
-  --success-foreground: #1c6142;
-  --success-soft: #e7f2ec;
-  --success-soft-foreground: #1b5c3f;
+  --success: #16a34a;
+  --success-foreground: #15803d;
+  --success-soft: #e9f6ee;
+  --success-soft-foreground: #166534;
 
-  --warning: #a96816;
-  --warning-foreground: #8a540f;
-  --warning-soft: #fbf0df;
-  --warning-soft-foreground: #7a4a0e;
+  --warning: #b45309;
+  --warning-foreground: #92400e;
+  --warning-soft: #fdf3e3;
+  --warning-soft-foreground: #7c2d12;
 
   --info: #2d6488;
   --info-foreground: #245272;
@@ -103,111 +110,124 @@
   --info-soft-foreground: #1f4864;
 
   /* ---- Semantic: lines -------------------------------------------------- */
-  /* Decorative separators only — the design.md hairline: brand ink at 16%.
-     Because it is translucent it settles onto whichever warm surface is behind
-     it instead of reading as a grey line on cream. */
-  --border: rgb(24 50 76 / 0.16);
-  /* Form-control and other meaningful boundaries — 4.28:1 on white (WCAG
-     1.4.11). Never collapse this into --border. */
-  --border-strong: #6f7c8a;
+  /* Hairline: primary text at 8% (design.md §12.1). Public pages use the blue
+     ink; `.app-surface` swaps to the warm ink. */
+  --border: rgb(24 50 76 / 0.08);
+  /* Form-control and meaningful boundaries — 3:1+ on every light surface. */
+  --border-strong: #8a8175;
   --input: var(--border-strong);
 
-  /* Focus ring. 12.2:1 on white. */
   --ring: var(--kostku-blue);
 
-  /* ---- Shape (design.md §4.4) ------------------------------------------- */
-  /* Single source of truth: sm 10, md 12, lg 16, xl 20, 2xl 26. */
-  --radius: 0.75rem;
+  /* ---- Semantic: dark rail (design.md §4.5 / §4.6) ---------------------- */
+  --rail: var(--night-deepest);
+  --rail-raised: var(--night-raised);
+  --rail-foreground: var(--night-text);
+  --rail-muted: var(--night-muted);
+  --rail-border: rgb(239 233 222 / 0.08);
+  --scrim: rgb(18 17 15 / 0.55);
 
-  /* ---- Elevation (design.md §4.5) --------------------------------------- */
-  /* Tinted with the brand blue rather than pure black so shadows read as part
-     of the palette instead of grey noise. Deliberately subtle. */
-  --shadow-xs: 0 1px 2px 0 rgb(24 50 76 / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(24 50 76 / 0.06), 0 1px 2px -1px rgb(24 50 76 / 0.05);
-  --shadow-md: 0 6px 16px -4px rgb(24 50 76 / 0.1), 0 2px 6px -2px rgb(24 50 76 / 0.05);
-  --shadow-lg: 0 16px 40px -12px rgb(24 50 76 / 0.16), 0 6px 16px -6px rgb(24 50 76 / 0.07);
+  /* ---- Shape (design.md §10) -------------------------------------------- */
+  /* sm 6, md 8, lg 12, xl 16, 2xl 20. */
+  --radius: 0.5rem;
 
-  /* ---- Motion (design.md §9) -------------------------------------------- */
-  /* Declared here as well as in @theme so plain CSS below can read them. */
+  /* ---- Elevation (design.md §12.2) -------------------------------------- */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.06), 0 2px 8px -4px rgb(0 0 0 / 0.04);
+  --shadow-lg: 0 24px 60px -24px rgb(0 0 0 / 0.18), 0 8px 24px -12px rgb(0 0 0 / 0.08);
+
+  /* ---- Motion (design.md §13) ------------------------------------------- */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 180ms;
-  --duration-base: 260ms;
-  --duration-reveal: 800ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+
+  /* Font stacks. `next/font` writes the family variables on <html>. */
+  --font-sans-stack: var(--font-instrument), ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-display-stack: var(--font-newsreader), ui-serif, Georgia,
+    "Times New Roman", serif;
+  --font-mono-stack: var(--font-geist-mono), ui-monospace, SFMono-Regular,
+    Menlo, monospace;
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Night ink derived from the same blue, so the brand survives the swap. */
-  --wall: #0f1822;
-  --paper: #16222e;
-  --page: #0c141d;
+  --wall: var(--night-page);
+  --paper: var(--night-card);
+  --page: var(--night-page);
+  --card: var(--night-card);
+  --raised: var(--night-raised);
+  --ink: var(--night-text);
+  --ink-secondary: var(--night-secondary);
+  --ink-muted: var(--night-muted);
+  --hairline-ink: rgb(239 233 222 / 0.08);
 
   --background: var(--wall);
-  --foreground: #ece6db;
+  --foreground: var(--night-text);
 
-  --surface: #16222e;
-  --surface-foreground: #ece6db;
+  --surface: var(--card);
+  --surface-foreground: var(--night-text);
 
-  --surface-muted: #1e2c3a;
+  --surface-muted: var(--raised);
 
-  --popover: #16222e;
-  --popover-foreground: #ece6db;
+  --popover: var(--card);
+  --popover-foreground: var(--night-text);
 
   /* On dark, the primary action is an off-white from the ramp with dark text;
      the terracotta accent lives in links and small highlights instead. */
-  --primary: #d3dee7;
-  --primary-hover: #c3d0db;
-  --primary-foreground: #0f1822;
+  --primary: var(--night-text);
+  --primary-hover: var(--kostku-cream);
+  --primary-foreground: var(--night-page);
 
-  --primary-soft: #1e2c3a;
-  --primary-soft-foreground: #d3dee7;
+  --primary-soft: var(--raised);
+  --primary-soft-foreground: var(--night-text);
 
-  --secondary: #1e2c3a;
-  --secondary-foreground: #ece6db;
+  --secondary: var(--raised);
+  --secondary-foreground: var(--night-text);
 
-  --accent: #22303f;
-  --accent-foreground: #ece6db;
+  --accent: var(--raised);
+  --accent-foreground: var(--night-text);
 
-  --muted: #1e2c3a;
-  --muted-foreground: #a7b3bf;
+  --muted: var(--raised);
+  --muted-foreground: var(--night-secondary);
 
-  --terra: #e9a07f;
+  --terra: var(--kostku-peach);
   --terra-text: #f0b59c;
-  --peach: #e9a07f;
-  --on-primary: #0f1822;
+  --peach: var(--kostku-peach);
+  --on-primary: var(--night-page);
 
-  --danger: #d7655c;
+  --danger: #e5484d;
   --danger-foreground: #ef8b83;
   --danger-soft: #2c1a19;
   --danger-soft-foreground: #f5b3ad;
 
-  --success: #4f9e77;
+  --success: #4cc38a;
   --success-foreground: #7fc9a3;
   --success-soft: #14251d;
   --success-soft-foreground: #a5e0c1;
 
-  --warning: #c98a3d;
+  --warning: #d99a4e;
   --warning-foreground: #e6b072;
   --warning-soft: #271e11;
   --warning-soft-foreground: #f2cb98;
 
-  --info: #5b90b8;
+  --info: #6fa8cc;
   --info-foreground: #8fbcd9;
   --info-soft: #12202b;
   --info-soft-foreground: #b6d6ea;
 
-  --border: #2a3947;
-  --border-strong: #7a8a99;
+  --border: rgb(239 233 222 / 0.08);
+  --border-strong: #8a847a;
   --input: var(--border-strong);
 
-  --ring: #e9a07f;
+  --ring: var(--kostku-peach);
 
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 6px 16px -6px rgb(0 0 0 / 0.45);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.45), 0 2px 8px -4px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 24px 60px -24px rgb(0 0 0 / 0.6), 0 8px 24px -12px rgb(0 0 0 / 0.45);
 }
 
 /*
@@ -223,7 +243,6 @@
   --color-wall: var(--wall);
   --color-paper: var(--paper);
   --color-page: var(--page);
-  /* Warm off-white from design.md §4.1 — light surfaces and text on blue. */
   --color-cream: var(--kostku-cream);
 
   --color-surface: var(--surface);
@@ -279,12 +298,20 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  /* Dark navigation rail. */
+  --color-rail: var(--rail);
+  --color-rail-raised: var(--rail-raised);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-border: var(--rail-border);
+  --color-scrim: var(--scrim);
+
   /* Radius scale derived from --radius so one value reshapes the system. */
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
   --radius-lg: calc(var(--radius) + 4px);
   --radius-xl: calc(var(--radius) + 8px);
-  --radius-2xl: calc(var(--radius) + 14px);
+  --radius-2xl: calc(var(--radius) + 12px);
   --radius-pill: 999px;
 
   --shadow-xs: var(--shadow-xs);
@@ -292,10 +319,11 @@
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-sans-stack);
+  --font-display: var(--font-display-stack);
+  --font-mono: var(--font-mono-stack);
 
-  /* One easing curve for the whole product (design.md §9). */
+  /* One easing curve for the whole product (design.md §13.2). */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Content widths. Two tiers is enough: reading pages and app pages. */
@@ -331,18 +359,24 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Headings share one optical rhythm; sizes are set per component. Large type
-     can carry tighter tracking, small type never does. */
+  /* Small type never carries negative tracking (design.md §5.3); display
+     classes below opt into it at their own sizes. */
   h1,
   h2,
   h3,
   h4 {
     text-wrap: balance;
-    letter-spacing: -0.022em;
+    letter-spacing: 0;
   }
 
   p {
     text-wrap: pretty;
+  }
+
+  /* Lucide defaults to a 2px stroke. The design standard is 1.5px, and a CSS
+     declaration outranks the presentation attribute Lucide renders. */
+  .lucide {
+    stroke-width: 1.5;
   }
 
   /* One global focus ring. Components add `focus-visible:outline-none` only
@@ -400,37 +434,55 @@
   }
 
   /*
-   * Display type — the landing hero headline only (design.md §4.2).
-   * Mobile steps to the 36–56px band, then the desktop band opens up to 104px.
-   * Kept as one class instead of a long arbitrary-value utility so the scale
-   * stays in one place.
+   * Display type — Newsreader, and only for hero / editorial headlines
+   * (design.md §5.1–5.3). Mobile 36–44, tablet 48–56, desktop 56–72.
    */
   .type-display {
-    font-size: clamp(2.25rem, 10.5vw, 3.5rem);
-    line-height: 1.03;
-    letter-spacing: -0.032em;
-    font-weight: 700;
+    font-family: var(--font-display-stack);
+    font-size: clamp(2.25rem, 10.5vw, 2.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    font-weight: 400;
     text-wrap: balance;
   }
 
   @media (min-width: 720px) {
     .type-display {
-      font-size: clamp(2.75rem, 5vw, 4.5rem);
-      line-height: 1.03;
+      font-size: clamp(3rem, 6vw, 3.5rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
     }
   }
 
-  /* Section headline for the editorial public pages. */
+  @media (min-width: 1024px) {
+    .type-display {
+      font-size: clamp(3.5rem, 5vw, 4.5rem);
+      line-height: 1.03;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  /* Section / editorial page headline: 28–36px (design.md §5.2). */
   .type-section {
-    font-size: clamp(1.75rem, 3.1vw, 2.75rem);
-    line-height: 1.1;
-    letter-spacing: -0.026em;
-    font-weight: 700;
+    font-family: var(--font-display-stack);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  /* Dashboard page title: Instrument Sans, 28–32px, weight 500. */
+  .type-page {
+    font-size: clamp(1.75rem, 2.2vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-weight: 500;
     text-wrap: balance;
   }
 
   /*
-   * Arch — the one signature shape (design.md §4.4). Used as a focal point,
+   * Arch — the one signature shape (design.md §3.3). Used as a focal point,
    * never applied to cards, tables, or dashboard chrome.
    */
   .arch {
@@ -438,8 +490,67 @@
     border-start-end-radius: 999px;
   }
 
+  /*
+   * App surfaces (design.md §4.4 / §4.6). Re-maps the semantic layer for the
+   * dashboard content so every existing `text-foreground`, `border-border`, and
+   * `bg-surface` inherits the warm neutral ramp without a JSX rewrite.
+   */
+  .app-surface {
+    --background: var(--page);
+    --foreground: var(--ink);
+    --surface: var(--card);
+    --surface-foreground: var(--ink);
+    --surface-muted: var(--raised);
+    --popover: var(--card);
+    --popover-foreground: var(--ink);
+    --primary-soft: var(--raised);
+    --primary-soft-foreground: var(--ink);
+    --secondary: var(--raised);
+    --secondary-foreground: var(--ink);
+    --accent: var(--raised);
+    --accent-foreground: var(--ink);
+    --muted: var(--raised);
+    --muted-foreground: var(--ink-secondary);
+    --border: var(--hairline-ink);
+    --border-strong: #8a8175;
+    --input: var(--border-strong);
+    --ring: var(--kostku-blue);
+
+    color: var(--ink);
+    background-color: var(--page);
+  }
+
+  /*
+   * Dark rail. Sets the text/surface roles for anything inside the sidebar and
+   * the mobile top bar, so the existing utility classes keep working.
+   */
+  .app-rail {
+    --foreground: var(--rail-foreground);
+    --muted-foreground: var(--rail-muted);
+    --surface: var(--rail-raised);
+    --surface-foreground: var(--rail-foreground);
+    --popover: var(--rail-raised);
+    --popover-foreground: var(--rail-foreground);
+    --primary: var(--rail-foreground);
+    --primary-foreground: var(--rail);
+    --primary-soft: var(--rail-raised);
+    --primary-soft-foreground: var(--rail-foreground);
+    --secondary: var(--rail-raised);
+    --secondary-foreground: var(--rail-foreground);
+    --accent: var(--rail-raised);
+    --accent-foreground: var(--rail-foreground);
+    --muted: var(--rail-raised);
+    --border: var(--rail-border);
+    --border-strong: rgb(239 233 222 / 0.18);
+    --input: var(--border-strong);
+    --ring: var(--peach);
+
+    color: var(--rail-foreground);
+    background-color: var(--rail);
+  }
+
   /* ---------------------------------------------------------------------
-   * Motion (design.md §9)
+   * Motion (design.md §13)
    *
    * Only opacity and transform are animated. Everything here is opt-in and
    * collapses to a static, fully visible state under `prefers-reduced-motion`.
@@ -448,7 +559,7 @@
   @keyframes kostku-rise {
     from {
       opacity: 0;
-      transform: translate3d(0, 1.5rem, 0);
+      transform: translate3d(0, 0.625rem, 0);
     }
     to {
       opacity: 1;
@@ -475,28 +586,44 @@
     }
   }
 
+  @keyframes kostku-media {
+    from {
+      opacity: 0;
+      transform: scale(1.03);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   /*
-   * Staggered hero entrance. Applied to a container whose direct children are
-   * the hero lines (eyebrow, headline, paragraph, actions, meta), so each line
-   * arrives slightly after the one above it.
+   * The one orchestrated entrance on the site: the hero lines arrive in
+   * sequence, 50ms apart, capped at six items (design.md §13.2). No other
+   * section staggers on scroll.
    */
   .hero-stagger > * {
-    animation: kostku-rise 900ms var(--ease-soft) both;
+    animation: kostku-rise 500ms var(--ease-soft) both;
   }
 
   .hero-stagger > *:nth-child(1) { animation-delay: 40ms; }
-  .hero-stagger > *:nth-child(2) { animation-delay: 140ms; }
-  .hero-stagger > *:nth-child(3) { animation-delay: 240ms; }
-  .hero-stagger > *:nth-child(4) { animation-delay: 340ms; }
-  .hero-stagger > *:nth-child(5) { animation-delay: 440ms; }
-  .hero-stagger > *:nth-child(6) { animation-delay: 540ms; }
+  .hero-stagger > *:nth-child(2) { animation-delay: 90ms; }
+  .hero-stagger > *:nth-child(3) { animation-delay: 140ms; }
+  .hero-stagger > *:nth-child(4) { animation-delay: 190ms; }
+  .hero-stagger > *:nth-child(5) { animation-delay: 240ms; }
+  .hero-stagger > *:nth-child(6) { animation-delay: 290ms; }
 
   .hero-visual {
-    animation: kostku-fade 1100ms var(--ease-soft) 220ms both;
+    animation: kostku-fade 600ms var(--ease-soft) 120ms both;
   }
 
   .hero-curtain {
-    animation: kostku-curtain 1200ms var(--ease-soft) 320ms both;
+    animation: kostku-curtain 600ms var(--ease-soft) 180ms both;
+  }
+
+  /* A single load-time settle for photography (design.md §13.4/§13.5). */
+  .media-in {
+    animation: kostku-media 500ms var(--ease-soft) both;
   }
 
   /* Slide-over panels (mobile nav, dashboard drawer). */
@@ -510,54 +637,18 @@
   }
 
   .drawer-panel {
-    animation: kostku-drawer 300ms var(--ease-soft) both;
+    animation: kostku-drawer 200ms var(--ease-soft) both;
   }
 
   .drawer-backdrop {
-    animation: kostku-fade 200ms ease both;
+    animation: kostku-fade 160ms ease both;
   }
 
-  /*
-   * Scroll reveal. `Reveal` (client) flips `data-visible`; without JavaScript
-   * the <noscript> rule in the root layout keeps everything visible.
-   */
-  .reveal {
-    opacity: 0;
-    transform: translate3d(0, 1.75rem, 0);
-    transition:
-      opacity var(--duration-reveal) var(--ease-soft),
-      transform var(--duration-reveal) var(--ease-soft);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  .reveal[data-visible="true"] {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-
-  /*
-   * Photography inside a revealed block settles out of a slight zoom, so an
-   * image arrives rather than simply switching on. Applied to the wrapper, not
-   * the <img>, so the separate hover zoom can compose with it.
-   */
-  .image-reveal {
-    transform: scale(1.06);
-    transition: transform 1200ms var(--ease-soft);
-  }
-
-  .reveal[data-visible="true"] .image-reveal {
-    transform: scale(1);
-  }
-
-  /*
-   * Reduced motion: never leave content hidden behind an animation that will
-   * not run, and drop every entrance/transition to an instant state.
-   */
   @media (prefers-reduced-motion: reduce) {
-    .reveal,
     .hero-stagger > *,
     .hero-visual,
     .hero-curtain,
+    .media-in,
     .drawer-panel,
     .drawer-backdrop {
       animation: none !important;
@@ -565,19 +656,14 @@
       transform: none !important;
       transition: none !important;
     }
-
-    .image-reveal {
-      transform: none !important;
-      transition: none !important;
-    }
   }
 
-  /* Print and reader modes must never inherit an un-run reveal. */
+  /* Print and reader modes must never inherit an un-run entrance. */
   @media print {
-    .reveal,
     .hero-stagger > *,
     .hero-visual,
-    .hero-curtain {
+    .hero-curtain,
+    .media-in {
       animation: none !important;
       opacity: 1 !important;
       transform: none !important;
@@ -592,71 +678,77 @@
   :root:not(.light):not(.dark) {
     color-scheme: dark;
 
-    --wall: #0f1822;
-    --paper: #16222e;
-    --page: #0c141d;
+    --wall: var(--night-page);
+    --paper: var(--night-card);
+    --page: var(--night-page);
+    --card: var(--night-card);
+    --raised: var(--night-raised);
+    --ink: var(--night-text);
+    --ink-secondary: var(--night-secondary);
+    --ink-muted: var(--night-muted);
+    --hairline-ink: rgb(239 233 222 / 0.08);
 
     --background: var(--wall);
-    --foreground: #ece6db;
+    --foreground: var(--night-text);
 
-    --surface: #16222e;
-    --surface-foreground: #ece6db;
+    --surface: var(--card);
+    --surface-foreground: var(--night-text);
 
-    --surface-muted: #1e2c3a;
+    --surface-muted: var(--raised);
 
-    --popover: #16222e;
-    --popover-foreground: #ece6db;
+    --popover: var(--card);
+    --popover-foreground: var(--night-text);
 
-    --primary: #d3dee7;
-    --primary-hover: #c3d0db;
-    --primary-foreground: #0f1822;
+    --primary: var(--night-text);
+    --primary-hover: var(--kostku-cream);
+    --primary-foreground: var(--night-page);
 
-    --primary-soft: #1e2c3a;
-    --primary-soft-foreground: #d3dee7;
+    --primary-soft: var(--raised);
+    --primary-soft-foreground: var(--night-text);
 
-    --secondary: #1e2c3a;
-    --secondary-foreground: #ece6db;
+    --secondary: var(--raised);
+    --secondary-foreground: var(--night-text);
 
-    --accent: #22303f;
-    --accent-foreground: #ece6db;
+    --accent: var(--raised);
+    --accent-foreground: var(--night-text);
 
-    --muted: #1e2c3a;
-    --muted-foreground: #a7b3bf;
+    --muted: var(--raised);
+    --muted-foreground: var(--night-secondary);
 
-    --terra: #e9a07f;
+    --terra: var(--kostku-peach);
     --terra-text: #f0b59c;
-    --peach: #e9a07f;
-    --on-primary: #0f1822;
+    --peach: var(--kostku-peach);
+    --on-primary: var(--night-page);
 
-    --danger: #d7655c;
+    --danger: #e5484d;
     --danger-foreground: #ef8b83;
     --danger-soft: #2c1a19;
     --danger-soft-foreground: #f5b3ad;
 
-    --success: #4f9e77;
+    --success: #4cc38a;
     --success-foreground: #7fc9a3;
     --success-soft: #14251d;
     --success-soft-foreground: #a5e0c1;
 
-    --warning: #c98a3d;
+    --warning: #d99a4e;
     --warning-foreground: #e6b072;
     --warning-soft: #271e11;
     --warning-soft-foreground: #f2cb98;
 
-    --info: #5b90b8;
+    --info: #6fa8cc;
     --info-foreground: #8fbcd9;
     --info-soft: #12202b;
     --info-soft-foreground: #b6d6ea;
 
-    --border: #2a3947;
-    --border-strong: #7a8a99;
+    --border: rgb(239 233 222 / 0.08);
+    --border-strong: #8a847a;
     --input: var(--border-strong);
 
-    --ring: #e9a07f;
+    --ring: var(--kostku-peach);
 
     --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
-    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 6px 16px -4px rgb(0 0 0 / 0.5), 0 2px 6px -2px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 6px 16px -6px rgb(0 0 0 / 0.45);
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-md: 0 8px 24px -6px rgb(0 0 0 / 0.45), 0 2px 8px -4px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 24px 60px -24px rgb(0 0 0 / 0.6), 0 8px 24px -12px rgb(0 0 0 / 0.45);
   }
 }

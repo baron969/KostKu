@@ -11,9 +11,9 @@ import { cn } from "@/lib/cn";
  */
 
 export const inputBase =
-  "w-full min-w-0 rounded-sm border bg-surface px-3 text-sm text-foreground " +
+  "w-full min-w-0 rounded-md border border-input bg-surface px-3 text-sm text-foreground " +
   "transition-colors duration-150 " +
-  "placeholder:text-muted-foreground " +
+  "placeholder:text-muted-foreground/70 " +
   "disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-60 " +
   "read-only:bg-surface-muted " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " +

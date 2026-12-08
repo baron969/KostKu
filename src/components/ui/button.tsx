@@ -28,7 +28,8 @@ export type ButtonSize = (typeof buttonSizes)[number];
 
 const base =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md font-medium " +
-  "whitespace-nowrap transition-colors duration-150 " +
+  "whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-soft " +
+  "active:scale-[0.98] " +
   "disabled:pointer-events-none disabled:opacity-50 " +
   "aria-disabled:pointer-events-none aria-disabled:opacity-50 " +
   "[&_svg]:pointer-events-none [&_svg]:shrink-0";
@@ -37,24 +38,24 @@ const variants: Record<ButtonVariant, string> = {
   primary:
     "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover",
   secondary:
-    "border border-border bg-paper text-foreground shadow-xs hover:bg-wall active:bg-wall",
+    "border border-border bg-surface text-foreground shadow-xs hover:bg-accent active:bg-accent",
   outline:
     "border border-border-strong bg-transparent text-foreground hover:bg-accent active:bg-accent/80",
   ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
   danger:
     "bg-danger text-white shadow-xs hover:bg-danger/90 active:bg-danger/95",
-  link: "text-terra-text underline underline-offset-4 hover:text-terra-text/80",
+  link: "text-terra-text underline underline-offset-4 hover:text-terra",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  // 36px — dense toolbars only, never a primary action.
-  sm: "h-9 px-3 text-sm [&_svg]:size-4",
+  // 36px — navigation and dense toolbars (design.md §8.1).
+  sm: "h-9 px-4 text-sm [&_svg]:size-4",
   // 40px — default form action.
   md: "h-10 px-4 text-sm [&_svg]:size-4",
-  // 44px — comfortable touch target for primary actions.
-  lg: "h-11 px-6 text-base [&_svg]:size-5",
+  // 44px — hero and comfortable touch targets.
+  lg: "h-11 px-5 text-[0.9375rem] [&_svg]:size-[18px]",
   // 40x40 icon-only. Requires an accessible label from the caller.
-  icon: "size-10 [&_svg]:size-5",
+  icon: "size-10 [&_svg]:size-[18px]",
 };
 
 export type ButtonProps = ComponentProps<"button"> & {
