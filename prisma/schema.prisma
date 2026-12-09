@@ -156,6 +156,7 @@ model User {
   paymentHistories PaymentStatusHistory[]
   auditLogs      AuditLog[]
   reportMessages ReportMessage[]
+  propertyViews  PropertyView[]      @relation("PropertyViewer")
 
   @@index([role, status])
   @@map("users")
@@ -280,6 +281,7 @@ model Property {
   favorites  Favorite[]
   reviews    Review[]
   reports    Report[]
+  views      PropertyView[]
 
   @@index([ownerId])
   @@index([districtId, status])
@@ -315,6 +317,29 @@ model PropertyRule {
 
   @@index([propertyId])
   @@map("property_rules")
+}
+
+// ═════════════════════════════════════════════════════════════
+// PROPERTY VIEW (owner analytics)
+// ═════════════════════════════════════════════════════════════
+
+/**
+ * One row per detail-page visit. Written by the public detail page tracker
+ * (`/api/properties/[slug]/view`), read only in the owner dashboard.
+ * `viewerId` is null for anonymous visitors and is never exposed publicly.
+ */
+model PropertyView {
+  id         String   @id @default(uuid()) @db.Char(36)
+  propertyId String   @map("property_id") @db.Char(36)
+  viewerId   String?  @map("viewer_id") @db.Char(36)
+  viewedAt   DateTime @default(now()) @map("viewed_at")
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  viewer   User?    @relation("PropertyViewer", fields: [viewerId], references: [id], onDelete: SetNull)
+
+  @@index([propertyId, viewedAt])
+  @@index([viewedAt])
+  @@map("property_views")
 }
 
 // ═════════════════════════════════════════════════════════════

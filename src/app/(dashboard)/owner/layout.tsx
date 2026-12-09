@@ -26,6 +26,12 @@ const SECTIONS: NavSection[] = [
     items: [
       { href: "/owner/tenants", label: "Penghuni" },
       { href: "/owner/reports", label: "Pengaduan" },
+    ],
+  },
+  {
+    title: "Akun",
+    items: [
+      { href: "/owner/profile", label: "Profil" },
       { href: "/owner/settings", label: "Pengaturan" },
     ],
   },
