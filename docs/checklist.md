@@ -173,29 +173,29 @@
 - [x] Statistik total properti
 - [x] Statistik total kamar
 - [x] Statistik kamar tersedia
-- [ ] Statistik kamar terisi
-- [ ] Statistik jumlah pengunjung kost
-- [ ] Aktivitas terbaru
-- [~] Ringkasan data properti
+- [x] Statistik kamar terisi
+- [x] Statistik jumlah pengunjung kost
+- [x] Aktivitas terbaru
+- [x] Ringkasan data properti
 
 ## 5.2 Manajemen Profil Pemilik
-- [ ] Halaman profil pemilik
-- [ ] Edit nama
-- [ ] Edit nomor telepon
-- [ ] Edit foto profil
-- [ ] Edit informasi lainnya
-- [ ] Validasi perubahan profil
+- [x] Halaman profil pemilik
+- [x] Edit nama
+- [x] Edit nomor telepon
+- [x] Edit foto profil
+- [x] Edit informasi lainnya
+- [x] Validasi perubahan profil
 
 ## 5.3 Manajemen Properti Kost
-- [ ] Tambah properti kost
-- [ ] Edit informasi properti
-- [ ] Hapus properti milik sendiri
-- [ ] Simpan sebagai draft
-- [ ] Publikasikan properti
-- [ ] Nonaktifkan properti
-- [ ] Kelola status publikasi
-- [ ] Validasi kepemilikan properti
-- [ ] Validasi data sebelum publikasi
+- [x] Tambah properti kost
+- [x] Edit informasi properti
+- [x] Hapus properti milik sendiri
+- [x] Simpan sebagai draft
+- [x] Publikasikan properti
+- [x] Nonaktifkan properti
+- [x] Kelola status publikasi
+- [x] Validasi kepemilikan properti
+- [x] Validasi data sebelum publikasi
 
 ## 5.4 Manajemen Informasi Kost
 - [ ] Input nama kost
@@ -783,6 +783,38 @@ Gunakan penanda berikut:
 - Halaman informasi sengaja tidak mengklaim booking, pembayaran, chat langsung, atau pengelolaan properti yang belum tersedia.
 - Data demo memakai ilustrasi SVG di `public/demo`; gambar SVG ditandai `unoptimized` pada `next/image`.
 
+### Verifikasi Owner Dashboard (Section 5.1–5.3)
+
+**Rute yang merespons 200 dengan sesi OWNER:**
+
+- `/owner/dashboard`, `/owner/properties`, `/owner/properties/new`, `/owner/profile`
+- `/owner/properties/[id]/edit` (hanya properti milik sendiri)
+- `/uploads/avatars/[file]` (penyajian foto profil)
+
+**Yang diuji (production build + Chromium E2E):**
+
+- Login OWNER membuka `/owner/dashboard`; empat kartu statistik (total properti, total kamar, kamar terisi, kamar tersedia), grafik kunjungan 14 hari, aktivitas terbaru, dan ringkasan properti tampil.
+- Kamar terisi dihitung dari lease `ACTIVE` dan booking yang memblokir tanggal hari ini; kamar tersedia hanya unit `ACTIVE` yang tidak terisi.
+- Tambah properti menyimpan draft, mengarahkan ke halaman edit dengan `?created=1`, dan menampilkan status `Draft`.
+- Edit nama/deskripsi/alamat/kecamatan/tipe kost tersimpan dan langsung tercermin di daftar serta dashboard.
+- Publikasi lewat menu baris berhasil; properti muncul di dashboard dan halaman publik `/kost/[slug]`.
+- Kunjungan pemilik sendiri tidak dihitung (`counted: false`); kunjungan anonim menambah counter (`counted: true`).
+- Nonaktifkan properti mengubah status menjadi `ARCHIVED` dan menyembunyikannya dari katalog.
+- Hapus properti membersihkan kamar, unit, opsi sewa, dan gambar terkait; properti hilang dari daftar dan halaman publiknya menampilkan UI not-found.
+- Profil: nama, telepon, alamat, dan tanggal lahir tersimpan; unggah foto JPG/PNG/WEBP lolos validasi MIME + magic bytes + batas 2 MB dan foto tampil dari `/uploads/avatars/...`.
+- Setiap aksi memakai `requireRole(OWNER)` dan `assertPropertyOwnership`; query halaman edit memakai `findFirst({ id, ownerId })`, sehingga ID properti milik pemilik lain tidak dapat dibuka atau diubah.
+- Publikasi ditolak bila nama, deskripsi (min. 40 karakter), alamat (min. 10 karakter), kecamatan aktif, atau tipe kost belum lengkap.
+- Endpoint kunjungan dibatasi 120 permintaan/menit per IP dan mengembalikan `429` + `Retry-After` saat terlampaui.
+
+**Catatan Section 5.1–5.3:**
+
+- Section 5.4–5.8 (informasi harga/fasilitas/peraturan, foto properti, kamar, penghuni, pengaturan akun) belum dikerjakan. Form properti saat ini hanya mengelola field inti yang dibutuhkan untuk publikasi.
+- Draft memakai schema yang sama dengan publikasi, sehingga field inti tetap wajib diisi saat menyimpan draft. Autosave draft parsial belum tersedia.
+- Penghapusan properti sengaja ditolak jika sudah ada booking, sewa, ulasan, atau laporan; gunakan Nonaktifkan agar riwayat tetap utuh.
+- Foto profil disimpan di `storage/uploads/avatars` (di luar `public/`) dan disajikan oleh route handler. `next start` tidak menyajikan file yang baru dibuat di `public/` setelah build, sehingga penyimpanan di `public/` sempat menghasilkan 404. Untuk production, pindahkan ke object storage.
+- `PropertyView` mencatat satu baris per kunjungan; deduplikasi per sesi browser dilakukan di client (`sessionStorage`), bukan di server.
+- Halaman publik memakai Cache Components/PPR, sehingga slug yang dihapus atau tidak dikenal merespons HTTP 200 dengan UI not-found + `noindex` (soft 404).
+
 ### Catatan dan temuan
 
 - 19 halaman dashboard masih memakai `PlaceholderPage`.
@@ -791,7 +823,7 @@ Gunakan penanda berikut:
 - Cache Components mengirim shell lebih dulu, sehingga `notFound()` pada detail kost menjadi soft 404 (200 + `noindex`). Hard 404 memerlukan pemeriksaan slug di Proxy.
 - `npm audit` menemukan `cross-spawn` (critical) dan `effect` (high) pada dependency tooling; perlu keputusan upgrade.
 - Rate limit baru mencakup endpoint autentikasi dan Server Action autentikasi (login, registrasi, reset password, permintaan email). Endpoint sensitif lain belum ada, sehingga item rate limiting pada Section 12 ditandai sebagian.
-- Belum ada route API kustom; `requireApiRole` dan helper kepemilikan sudah tersedia tetapi belum dipakai. Section 2.2 “Proteksi API berdasarkan role” sengaja tetap belum selesai.
+- Route API kustom yang ada saat ini bersifat publik: `POST /api/properties/[slug]/view` (rate limited) dan `GET /uploads/avatars/[file]`. `requireApiRole` dan helper kepemilikan sudah tersedia tetapi belum dipakai pada route API. Section 2.2 “Proteksi API berdasarkan role” sengaja tetap belum selesai.
 
 ---
 

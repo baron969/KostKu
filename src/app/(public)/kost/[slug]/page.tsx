@@ -7,6 +7,11 @@ import { Building2, Check, MapPin } from "lucide-react";
 
 import { PublicShell } from "@/components/layouts/public-shell";
 import { RoofMotif } from "@/components/public/roof-motif";
+<<<<<<< HEAD
+=======
+import { PropertyViewTracker } from "@/components/shared/property-view-tracker";
+import { Reveal } from "@/components/shared/reveal";
+>>>>>>> owner_dashboard
 import { Badge } from "@/components/ui/badge";
 import { env } from "@/lib/env";
 import { publicPageMetadata } from "@/lib/seo";
@@ -421,6 +426,7 @@ export default async function PropertyDetailPage({
 
   return (
     <PublicShell session={Boolean(session)}>
+      <PropertyViewTracker slug={property.slug} />
       <PropertyDetail property={property} />
     </PublicShell>
   );

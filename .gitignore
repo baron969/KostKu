@@ -46,6 +46,9 @@ yarn-error.log*
 # development email outbox (password reset / verification links)
 /tmp/email-outbox/
 
+# local user uploads (development avatar storage)
+/storage/uploads/
+
 # vercel
 .vercel
 
