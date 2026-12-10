@@ -12,6 +12,7 @@ import { Select } from "@/components/ui/select";
 import { PropertyCard } from "@/components/public/property-card";
 import { publicPageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/cn";
+import { normalizeSearchParams } from "@/lib/search-params";
 import { propertyCardSelect } from "@/modules/public/queries";
 
 export const metadata = publicPageMetadata({
@@ -49,8 +50,10 @@ async function SearchControls({
 }) {
   await connection();
   const params = await searchParams;
-  const district = first(params.district);
-  const q = first(params.q);
+  const { district, q } = normalizeSearchParams({
+    district: first(params.district),
+    q: first(params.q),
+  });
 
   const districts = await prisma.district.findMany({
     where: { isActive: true },
@@ -59,7 +62,7 @@ async function SearchControls({
   });
 
   const chip =
-    "inline-flex min-h-9 items-center rounded-sm border px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    "inline-flex min-h-11 items-center rounded-sm border px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
   return (
     <div className="space-y-4">
@@ -147,7 +150,7 @@ async function SearchControls({
         {q || district ? (
           <Link
             href="/search"
-            className="text-sm font-medium text-terra-text underline underline-offset-4 transition-colors hover:text-terra-text/80"
+            className="text-sm font-medium text-terra-text underline underline-offset-4 transition-colors hover:text-terra-text-hover"
           >
             Reset filter
           </Link>
@@ -160,8 +163,10 @@ async function SearchControls({
 async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const params = await searchParams;
-  const district = first(params.district);
-  const keyword = first(params.q)?.trim();
+  const { district, q: keyword } = normalizeSearchParams({
+    district: first(params.district),
+    q: first(params.q),
+  });
 
   const properties = await prisma.property.findMany({
     where: {
@@ -211,9 +216,9 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
         {keyword ? ` untuk “${keyword}”` : ""}.
       </p>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {properties.map((property) => (
+        {properties.map((property, index) => (
           <li key={property.id} className="h-full">
-            <PropertyCard property={property} />
+            <PropertyCard property={property} eager={index === 0} />
           </li>
         ))}
       </ul>
@@ -238,7 +243,7 @@ function ControlsSkeleton() {
       </div>
       <div className="flex flex-wrap gap-2">
         {Array.from({ length: 8 }).map((_, index) => (
-          <Skeleton key={index} className="h-9 w-24 rounded-sm" />
+          <Skeleton key={index} className="h-11 w-24 rounded-sm" />
         ))}
       </div>
     </div>

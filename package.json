@@ -55,6 +55,8 @@
   },
   "overrides": {
     "prisma": "$prisma",
-    "@prisma/client": "$@prisma/client"
+    "@prisma/client": "$@prisma/client",
+    "cross-spawn": "7.1.2",
+    "effect": "3.22.6"
   }
 }

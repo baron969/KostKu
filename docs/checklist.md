@@ -459,8 +459,8 @@
 
 # 12. SECURITY
 
-- [~] Audit autentikasi
-- [~] Audit authorization
+- [x] Audit autentikasi
+- [x] Audit authorization
 - [x] Audit middleware
 - [~] Validasi seluruh input dari pengguna
 - [x] Proteksi SQL Injection
@@ -474,9 +474,29 @@
 - [ ] Proteksi upload file
 - [ ] Validasi MIME type dan ukuran file
 - [~] Pembatasan akses data berdasarkan kepemilikan
-- [!] Audit dependency vulnerability
+- [x] Audit dependency vulnerability
 - [~] Audit permission setiap role
 - [x] Pastikan error production tidak membocorkan informasi sensitif
+
+> **Catatan Section 12**
+>
+> - **Audit autentikasi (selesai):** seluruh alur registrasi, login, logout, lupa/reset password, verifikasi email, dan manajemen sesi ditinjau. Password di-hash dengan scrypt (`node:crypto`) bawaan Better Auth; reset memakai token sekali pakai 1 jam dan mencabut semua sesi; cookie `HttpOnly`/`SameSite=Lax`/`Secure` di HTTPS; `getSession()` membaca database (cookie cache dimatikan) sehingga sesi yang dicabut atau akun non-`ACTIVE` langsung ditolak. Rate limit berlapis: endpoint HTTP Better Auth dan Server Action. Sisa risiko yang tercatat: penyimpanan rate limit masih in-memory per proses, verifikasi email belum diwajibkan, dan belum ada deteksi pencurian token/device binding.
+> - **Audit authorization (selesai):** setiap area dashboard dilindungi `requireRole` di layout (owner/tenant/admin) dan diperiksa ulang di halaman dashboard; `proxy.ts` hanya cek optimistik keberadaan cookie. Belum ada route API kustom, sehingga `requireApiRole` belum punya pemakai. Helper kepemilikan (`assertPropertyOwnership`, `assertBookingAccess`, `assertPaymentVerifier`) kini diuji di `tests/unit/ownership.test.ts`.
+> - **Audit middleware (selesai):** `src/proxy.ts` tidak menjadi security boundary. Matcher mengecualikan `/api/auth` dan aset statis; pengguna tanpa cookie di area terproteksi diarahkan ke `/login?redirectTo=...`. Pencocokan prefix dipindah ke `matchProtectedRoute` dan diuji agar `/ownerish` tidak dianggap area owner.
+> - **Validasi input (sebagian):** input autentikasi divalidasi Zod di server. Parameter pencarian publik kini dinormalisasi lewat `src/lib/search-params.ts` (trim, kata kunci maksimal 100 karakter, district wajib slug) sebelum menyentuh Prisma; nilai tidak valid menghapus filter, bukan membuat query mahal. Form properti, kamar, booking, dan pembayaran belum ada sehingga validasinya belum dapat dinilai.
+> - **SQL Injection:** seluruh akses data memakai Prisma Client; tidak ada `$queryRaw`, `$executeRaw`, atau string SQL yang dirakit manual.
+> - **XSS:** React meng-escape seluruh output. Satu-satunya `dangerouslySetInnerHTML` adalah JSON-LD: halaman detail meng-escape `<` menjadi `\u003c`, JSON-LD landing hanya memakai konstanta. Tidak ada HTML dari pengguna yang dirender mentah.
+> - **CSRF:** Server Actions Next.js memeriksa origin, dan Better Auth memvalidasi origin untuk endpoint `/api/auth/*`. Tidak ada endpoint mutasi kustom berbasis cookie di luar mekanisme tersebut.
+> - **IDOR dan kepemilikan data (sebagian):** helper kepemilikan tersedia dan lulus unit test (tenant/owner/penyedia pembayaran, termasuk penolakan pihak ketiga). Penerapan menyeluruh menunggu route properti, booking, dan pembayaran dibuat; TDD §14.2 tetap mensyaratkan integration test saat route tersebut ada.
+> - **Rate limiting (sebagian):** login, registrasi, reset password, lupa password, dan kirim ulang verifikasi dibatasi pada endpoint HTTP maupun Server Action. Endpoint sensitif lain belum ada. Penyimpanan in-memory; deployment multi-instance perlu Redis/DB bersama dan reverse proxy harus menimpa `X-Forwarded-For`.
+> - **Cookie sesi:** `HttpOnly`, `SameSite=Lax`, `Secure` saat base URL HTTPS, masa berlaku 7 hari, refresh harian, dan cookie cache tidak dipakai untuk keputusan otorisasi.
+> - **Password:** tidak pernah disimpan plaintext; hash scrypt (bukan Argon2id) sesuai default Better Auth.
+> - **Secret:** `.env` di-gitignore dan tidak ter-track; `.env.example` hanya berisi placeholder; seluruh variabel server divalidasi Zod di `src/lib/env.ts`.
+> - **Upload file (belum):** fitur unggah foto kost, bukti transfer, dan lampiran laporan belum dibangun. Persyaratan yang harus dipenuhi saat fitur dibuat: allowlist MIME + verifikasi signature file, batas ukuran dari konfigurasi, object key acak, penyimpanan privat (bukan `public/`), dan URL bertanda tangan.
+> - **Audit dependency (selesai):** `cross-spawn` dipaksa ke 7.1.2 dan `effect` ke 3.22.6 melalui `overrides` di `package.json`; `npm audit --omit=dev` kini 0 vulnerability (sebelumnya 1 critical + 3 high). `npm audit` penuh menyisakan 7 moderate di tooling lint (`@typescript-eslint` → `minimatch`) yang tidak masuk runtime produksi.
+> - **Audit permission role (sebagian):** matriks route-ke-role diuji di `tests/unit/permissions.test.ts` dan setiap layout dashboard memakai `requireRole`. Permission untuk mutasi (properti, kamar, booking, pembayaran) belum dapat diuji karena fitur belum ada.
+> - **Error produksi:** `error.tsx`/`global-error.tsx` hanya menampilkan pesan umum dan `digest`; error database mentah tidak pernah dikirim ke browser.
+> - **Security headers:** ditambahkan lewat `next.config.ts` + `src/lib/security-headers.ts` — CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, dan HSTS pada build production. CSP dikirim statis (tanpa nonce) karena aplikasi memakai Cache Components/PPR; `'unsafe-inline'` hanya untuk script bootstrap Next.js, sedangkan `object-src`, `base-uri`, `form-action`, dan `frame-ancestors` dikunci.
 
 ---
 
@@ -687,7 +707,7 @@ Gunakan penanda berikut:
 
 ## Hasil Verifikasi Terakhir
 
-**Tanggal:** 2 Desember 2026
+**Tanggal:** 2 Desember 2026 (verifikasi fitur); 10 Desember 2026 (audit dan perbaikan Section 12).
 
 **Lingkungan:** Windows, MySQL/MariaDB (XAMPP). Alur autentikasi diuji dengan `npm run dev`; build production diuji dengan `npm run build` lalu `npm run start` pada `http://localhost:3000`.
 
@@ -695,9 +715,9 @@ Gunakan penanda berikut:
 
 | Status | Jumlah |
 | --- | ---: |
-| `[x]` Selesai dan diuji | 165 |
-| `[~]` Sebagian | 45 |
-| `[!]` Terhambat | 2 |
+| `[x]` Selesai dan diuji | 168 |
+| `[~]` Sebagian | 43 |
+| `[!]` Terhambat | 1 |
 | `[ ]` Belum | 247 |
 | **Total** | **459** |
 
@@ -706,14 +726,15 @@ Gunakan penanda berikut:
 | Perintah | Hasil |
 | --- | --- |
 | `npm run typecheck` | Lulus, 0 error |
-| `npm run lint` | Lulus, 0 error |
-| `npm test` | 5 file, 40 test lulus |
+| `npm run lint` | Lulus, 0 error (4 warning pada skrip tooling `.github`) |
+| `npm test` | 9 file, 66 test lulus |
 | `npm run build` | Berhasil, 42/42 halaman statis dihasilkan |
 | `npm run start` (smoke test) | 17 rute publik 200; 3 dashboard terproteksi 307 ke `/login` |
 | `npx prisma validate` | Schema valid |
 | `npx prisma migrate status` | Database up to date |
 | `npm run db:seed:demo` | Berhasil, 4 properti demo dipublikasikan |
-| `npm audit --omit=dev` | 4 vulnerability (3 high, 1 critical) — belum diperbaiki |
+| `npm audit --omit=dev` | 0 vulnerability (setelah override `cross-spawn` 7.1.2 dan `effect` 3.22.6) |
+| `npm audit` (termasuk dev) | 7 moderate pada tooling lint (`@typescript-eslint`/`minimatch`); tanpa high/critical |
 
 ### Alur yang diuji manual
 
@@ -783,15 +804,47 @@ Gunakan penanda berikut:
 - Halaman informasi sengaja tidak mengklaim booking, pembayaran, chat langsung, atau pengelolaan properti yang belum tersedia.
 - Data demo memakai ilustrasi SVG di `public/demo`; gambar SVG ditandai `unoptimized` pada `next/image`.
 
+### Verifikasi Security (Section 12)
+
+**Tanggal:** 10 Desember 2026
+
+**File yang diubah/ditambahkan:**
+
+- `package.json` — `overrides` untuk `cross-spawn` 7.1.2 dan `effect` 3.22.6.
+- `next.config.ts` + `src/lib/security-headers.ts` — security headers dan CSP.
+- `src/lib/search-params.ts` — normalisasi parameter pencarian; dipakai `src/app/(public)/search/page.tsx`.
+- `src/lib/permissions.ts` — `matchProtectedRoute`/`isWithinPrefix`; dipakai `src/proxy.ts`.
+- `tests/unit/{search-params,permissions,security-headers,ownership}.test.ts`.
+
+**Yang diuji:**
+
+- `npm audit --omit=dev` → 0 vulnerability. Sebelum override: 1 critical (`cross-spawn`) + 3 high (`prisma`/`@prisma/config`/`effect`).
+- `npx prisma generate` dan `npm run build` tetap berhasil setelah override, sehingga `effect` 3.22.6 kompatibel dengan `@prisma/config` 7.10.1.
+- Production build (`npm run start`) mengirim header: CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `X-Permitted-Cross-Domain-Policies: none`, dan `Strict-Transport-Security`.
+- CSP production tidak memuat `'unsafe-eval'` maupun `ws:`; versi development memuat keduanya untuk React debug dan HMR.
+- `/`, `/search`, `/kost/kost-putri-cendana`, dan `/login` merespons 200 dengan header baru; `/owner/dashboard` tanpa sesi tetap 307 ke `/login?redirectTo=%2Fowner%2Fdashboard`.
+- Query pencarian `q` sepanjang 130 karakter tidak diteruskan ke filter (input menjadi kosong, hasil tetap dirender); `district` berisi `<script>` ditolak sebagai filter dan tidak dirender sebagai HTML.
+- `npm test` → 9 file, 66 test lulus. Test baru mencakup normalisasi pencarian, matriks route-role, isi security header, serta otorisasi kepemilikan properti/booking/pembayaran (termasuk penolakan pihak ketiga dan pembayar yang mencoba memverifikasi pembayarannya sendiri).
+- `npm run typecheck` lulus tanpa error; `npm run lint` lulus tanpa error (4 warning lama di skrip tooling `.github`).
+- Uji browser Chromium (Playwright) pada `/`, `/search`, `/kost/kost-putri-cendana`, `/login`, dan `/faq`: tidak ada pelanggaran CSP, `pageerror`, atau request gagal; stylesheet tetap diterapkan (`body` = `rgb(243, 239, 231)`) dan form pencarian tetap mengirim `q=cendana` setelah hidrasi.
+
+**Catatan Section 12:**
+
+- Dua item upload tetap `[ ]`: belum ada fitur unggah file, sehingga proteksi upload dan validasi MIME/ukuran belum dapat diimplementasikan atau diuji. Persyaratannya dicatat pada Catatan Section 12.
+- Rate limit masih in-memory per proses; deployment multi-instance memerlukan Redis/DB bersama.
+- CSP memakai `'unsafe-inline'` untuk script karena Cache Components/PPR tidak kompatibel dengan CSP berbasis nonce. Perlindungan XSS utama tetap escaping React dan escape JSON-LD.
+- `npm audit` penuh menyisakan 7 moderate di `@typescript-eslint`/`minimatch` (tooling lint, bukan runtime). Perbaikannya menunggu rilis `eslint-config-next`/`@typescript-eslint` yang lebih baru.
+
 ### Catatan dan temuan
 
 - 19 halaman dashboard masih memakai `PlaceholderPage`.
 - `tests/e2e` belum ada, sehingga `npm run test:e2e` belum memiliki test.
 - Dev log menampilkan peringatan Next.js terkait `instant`/uncached data saat redirect role; build production tetap berhasil.
 - Cache Components mengirim shell lebih dulu, sehingga `notFound()` pada detail kost menjadi soft 404 (200 + `noindex`). Hard 404 memerlukan pemeriksaan slug di Proxy.
-- `npm audit` menemukan `cross-spawn` (critical) dan `effect` (high) pada dependency tooling; perlu keputusan upgrade.
+- Vulnerability dependency sudah diperbaiki lewat `overrides`: `cross-spawn` 7.1.2 dan `effect` 3.22.6. `npm audit --omit=dev` kini 0; sisa 7 moderate hanya pada tooling lint.
 - Rate limit baru mencakup endpoint autentikasi dan Server Action autentikasi (login, registrasi, reset password, permintaan email). Endpoint sensitif lain belum ada, sehingga item rate limiting pada Section 12 ditandai sebagian.
 - Belum ada route API kustom; `requireApiRole` dan helper kepemilikan sudah tersedia tetapi belum dipakai. Section 2.2 “Proteksi API berdasarkan role” sengaja tetap belum selesai.
+- Fitur upload belum ada, sehingga proteksi upload file dan validasi MIME/ukuran tetap belum dikerjakan (Section 12 dan Section 5.5).
 
 ---
 

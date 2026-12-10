@@ -72,7 +72,7 @@ export function DashboardSidebar({
           onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="dashboard-nav"
-          className="-ml-1.5 flex size-10 shrink-0 items-center justify-center rounded-md text-rail-muted transition-colors duration-150 hover:bg-rail-raised hover:text-rail-foreground"
+          className="-ml-1.5 flex size-11 shrink-0 items-center justify-center rounded-md text-rail-muted transition-colors duration-150 hover:bg-rail-raised hover:text-rail-foreground"
         >
           <Menu className="size-[18px]" aria-hidden="true" />
           <span className="sr-only">Buka menu navigasi</span>
@@ -118,7 +118,7 @@ export function DashboardSidebar({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="-mr-1.5 flex size-10 shrink-0 items-center justify-center rounded-md text-rail-muted transition-colors duration-150 hover:bg-rail-raised hover:text-rail-foreground"
+            className="-mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-md text-rail-muted transition-colors duration-150 hover:bg-rail-raised hover:text-rail-foreground"
           >
             <X className="size-[18px]" aria-hidden="true" />
             <span className="sr-only">Tutup menu</span>
@@ -160,9 +160,10 @@ export function DashboardSidebar({
                         aria-current={isActive ? "page" : undefined}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          // 36px rows with 2px gaps: the densest rhythm in the
-                          // app, which is where navigation belongs.
-                          "relative flex min-h-9 items-center rounded-md px-2.5 text-sm transition-colors duration-150",
+                          // 44px on the phone sheet, 36px in the desktop rail:
+                          // the densest rhythm in the app, where navigation
+                          // belongs.
+                          "relative flex min-h-11 items-center rounded-md px-2.5 text-sm transition-colors duration-150 rail:min-h-9",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-rail",
                           isActive
                             ? "bg-rail-raised font-medium text-rail-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-peach"
@@ -217,7 +218,7 @@ function LogoutButton() {
     <button
       type="submit"
       disabled={pending}
-      className="flex min-h-9 w-full items-center justify-center rounded-md border border-rail-border px-3 text-xs font-medium text-rail-muted transition-colors duration-150 hover:border-rail-muted/40 hover:bg-rail-raised hover:text-rail-foreground disabled:opacity-60"
+      className="flex min-h-11 w-full items-center justify-center rounded-md border border-rail-border px-3 text-xs font-medium text-rail-muted transition-colors duration-150 hover:border-rail-muted/40 hover:bg-rail-raised hover:text-rail-foreground disabled:opacity-60 rail:min-h-9"
     >
       {pending ? "Keluar…" : "Keluar"}
     </button>

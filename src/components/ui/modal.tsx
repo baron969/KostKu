@@ -111,7 +111,7 @@ export function Modal({
         <button
           type="button"
           onClick={onClose}
-          className="-mt-1 -mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
+          className="-mt-1 -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
         >
           <X className="size-4" aria-hidden="true" />
           <span className="sr-only">Tutup</span>

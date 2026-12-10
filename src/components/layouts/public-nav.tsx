@@ -20,7 +20,7 @@ export function PublicNav() {
         <Link
           key={item.href}
           href={item.href}
-          className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
+          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
         >
           {item.label}
         </Link>
@@ -99,7 +99,7 @@ export function PublicMobileMenu() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="public-mobile-menu"
-        className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall md:hidden"
+        className="inline-flex size-11 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall md:hidden"
       >
         <Menu className="size-[18px]" aria-hidden="true" />
         <span className="sr-only">Buka menu</span>
@@ -131,7 +131,7 @@ export function PublicMobileMenu() {
                 ref={closeRef}
                 type="button"
                 onClick={closeMenu}
-                className="inline-flex size-10 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+                className="inline-flex size-11 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
               >
                 <X className="size-[18px]" aria-hidden="true" />
                 <span className="sr-only">Tutup menu</span>

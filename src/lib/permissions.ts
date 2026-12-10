@@ -29,6 +29,22 @@ export const PROTECTED_ROUTE_ROLES: ReadonlyArray<{
   { prefix: "/admin", roles: [ROLES.ADMIN] },
 ];
 
+/** True for the prefix itself and any child path, never for look-alikes. */
+export function isWithinPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
+/**
+ * Resolves the protected-route entry that governs `pathname`.
+ * Returns `undefined` for public paths. Shared by proxy and tests so the
+ * role matrix is verified without duplicating the matching rule.
+ */
+export function matchProtectedRoute(pathname: string) {
+  return PROTECTED_ROUTE_ROLES.find((route) =>
+    isWithinPrefix(pathname, route.prefix),
+  );
+}
+
 /** Routes reachable while unauthenticated. */
 export const PUBLIC_ROUTE_PREFIXES = ["/", "/kost", "/search"] as const;
 

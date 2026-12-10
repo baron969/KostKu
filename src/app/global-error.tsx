@@ -26,8 +26,8 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#efe9df",
-          color: "#18324c",
+          backgroundColor: "#f3efe7",
+          color: "#252923",
           fontFamily:
             "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
           padding: "1.5rem",
@@ -38,9 +38,9 @@ export default function GlobalError({
             style={{
               width: "100%",
               maxWidth: "32rem",
-              border: "1px solid rgba(24, 50, 76, 0.08)",
+              border: "1px solid rgba(37, 41, 35, 0.1)",
               borderRadius: "1rem",
-              backgroundColor: "#fdfbf7",
+              backgroundColor: "#fffefa",
               padding: "2rem",
               textAlign: "center",
             }}
@@ -50,7 +50,7 @@ export default function GlobalError({
                 margin: 0,
                 fontSize: "0.875rem",
                 fontWeight: 600,
-                color: "#18324c",
+                color: "#252923",
                 letterSpacing: "-0.01em",
               }}
             >
@@ -75,7 +75,7 @@ export default function GlobalError({
                 margin: "0.5rem 0 0",
                 fontSize: "0.875rem",
                 lineHeight: 1.6,
-                color: "#5e554a",
+                color: "#555950",
               }}
             >
               Aplikasi gagal memuat halaman ini. Silakan coba lagi. Jika masalah
@@ -87,7 +87,7 @@ export default function GlobalError({
                 style={{
                   margin: "0.5rem 0 0",
                   fontSize: "0.75rem",
-                  color: "#5e554a",
+                  color: "#555950",
                 }}
               >
                 Kode kesalahan: {error.digest}
@@ -110,9 +110,9 @@ export default function GlobalError({
                   minHeight: "2.5rem",
                   border: "1px solid transparent",
                   borderRadius: "0.5rem",
-                  backgroundColor: "#18324c",
+                  backgroundColor: "#d97745",
                   padding: "0 1rem",
-                  color: "#fbf8f2",
+                  color: "#252923",
                   fontSize: "0.875rem",
                   fontWeight: 500,
                   cursor: "pointer",
@@ -129,9 +129,9 @@ export default function GlobalError({
                   alignItems: "center",
                   border: "1px solid #8a8175",
                   borderRadius: "0.5rem",
-                  backgroundColor: "#fdfbf7",
+                  backgroundColor: "#fffefa",
                   padding: "0 1rem",
-                  color: "#18324c",
+                  color: "#252923",
                   fontSize: "0.875rem",
                   fontWeight: 500,
                   textDecoration: "none",
