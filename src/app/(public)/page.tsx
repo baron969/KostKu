@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -129,6 +130,107 @@ function HeroSearchSkeleton() {
       </div>
       <Skeleton className="mt-3 h-3 w-64" />
     </div>
+  );
+}
+
+/**
+ * Editorial arch used when no published listing has a photo yet. It is a line
+ * reference to the curved roofs of Padang, not a stand-in for a property.
+ */
+function HeroFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative mx-auto hidden w-full max-w-[22rem] sm:block lg:mx-0 lg:justify-self-end"
+    >
+      <div className="arch absolute inset-0 translate-x-3 -translate-y-3 border border-border bg-wall/60" />
+      <div className="arch relative overflow-hidden border border-border bg-paper">
+        <div className="hero-curtain relative aspect-[4/5] w-full">
+          <div className="absolute top-[14%] left-1/2 size-32 -translate-x-1/2 rounded-full bg-peach/50 sm:size-36" />
+          <div className="absolute inset-x-10 top-[46%] h-px bg-terra/50" />
+          <RoofMotif className="absolute inset-x-0 bottom-0 h-1/2 w-full text-terra/40" />
+          <p className="absolute inset-x-0 bottom-6 text-center text-xs text-muted-foreground">
+            {SITE.city}, {SITE.region}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HeroShowcaseSkeleton() {
+  return (
+    <div className="relative mx-auto hidden w-full max-w-[22rem] sm:block lg:mx-0 lg:justify-self-end">
+      <div className="arch relative aspect-[4/5] w-full overflow-hidden border border-border bg-paper">
+        <span className="sr-only">Memuat listing terbaru</span>
+        <div className="absolute inset-x-0 bottom-0 space-y-2 p-5">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="h-4 w-28" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Hero visual: the most recent published listing, shown with its own photo and
+ * recorded price. Real content beats a decorative panel, and it gives the hero
+ * a single focal point. Falls back to the arch motif when no photo exists.
+ */
+async function HeroShowcase() {
+  await connection();
+  const [latest] = await getFeaturedProperties();
+
+  if (!latest) return <HeroFallback />;
+
+  const cover = latest.images[0]?.imageUrl;
+  if (!cover) return <HeroFallback />;
+
+  const options = latest.rooms.flatMap((room) => room.rentalOptions);
+  const cheapest = options.reduce<(typeof options)[number] | null>(
+    (best, option) =>
+      !best || Number(option.price) < Number(best.price) ? option : best,
+    null,
+  );
+
+  return (
+    <Link
+      href={`/kost/${latest.slug}`}
+      className="group relative mx-auto hidden w-full max-w-[22rem] sm:block lg:mx-0 lg:justify-self-end"
+    >
+      <div
+        aria-hidden="true"
+        className="arch absolute inset-0 translate-x-3 -translate-y-3 border border-border bg-wall/60"
+      />
+      <div className="arch relative overflow-hidden border border-border bg-paper">
+        <div className="hero-curtain relative aspect-[4/5] w-full">
+          <Image
+            src={cover}
+            alt={`${latest.name} di ${latest.district.name}`}
+            fill
+            loading="eager"
+            fetchPriority="high"
+            sizes="(min-width: 1024px) 22rem, 100vw"
+            className="object-cover transition-transform duration-500 ease-soft group-hover:scale-[1.03]"
+            unoptimized={cover.endsWith(".svg")}
+          />
+          {/* Scrim: the caption sits on arbitrary property photos, so it needs
+              a guaranteed dark band to hold cream text at 4.5:1. */}
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1d201b]/90 via-[#1d201b]/45 to-transparent p-5 pt-20 text-cream">
+            <p className="text-xs text-cream/85">{latest.district.name}</p>
+            <p className="mt-1 text-[0.9375rem] leading-snug font-semibold">
+              {latest.name}
+            </p>
+            <p className="mt-1.5 text-sm tabular-nums text-cream/90">
+              {cheapest
+                ? `Mulai Rp${Number(cheapest.price).toLocaleString("id-ID")} / ${cheapest.durationMonths} bulan`
+                : "Harga belum dicatat"}
+            </p>
+          </div>
+        </div>
+      </div>
+    </Link>
   );
 }
 
@@ -396,17 +498,12 @@ export default async function HomePage() {
       />
 
       {/*
-        Hero (design.md §14.1). The page opens on warm wall, not a blue slab:
-        Newsreader carries the headline, blue stays the identity colour, and
-        the arch frames a quiet roof motif as the one memorable element. The
-        headline block is the site's single orchestrated entrance.
+        Hero. The page opens on the warm wall: Newsreader carries the headline,
+        charcoal holds the text, and the arch frames the newest published
+        listing as the one focal point. The headline block is the site's single
+        orchestrated entrance.
       */}
       <section className="relative isolate overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="arch pointer-events-none absolute -top-40 right-[-10%] -z-10 hidden h-[42rem] w-[32rem] border border-border bg-paper/60 lg:block"
-        />
-
         <div className="mx-auto grid w-full max-w-page gap-12 px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-16 lg:pt-16 lg:pb-16">
           <div className="hero-stagger max-w-2xl">
             <h1 className="type-display text-primary">
@@ -433,24 +530,12 @@ export default async function HomePage() {
             </p>
           </div>
 
-          {/* Decorative arch composition — hidden from assistive tech. Hidden on
-              phones so the search entry point stays close to the headline. */}
-          <div
-            aria-hidden="true"
-            className="hero-visual relative mx-auto hidden w-full max-w-[22rem] sm:block lg:mx-0 lg:justify-self-end"
-          >
-            <div className="arch absolute inset-0 translate-x-3 -translate-y-3 border border-border bg-wall/60" />
-            <div className="arch relative overflow-hidden border border-border bg-paper">
-              <div className="hero-curtain relative aspect-[4/5] w-full">
-                <div className="absolute top-[14%] left-1/2 size-32 -translate-x-1/2 rounded-full bg-peach/45 sm:size-36" />
-                <div className="absolute inset-x-10 top-[46%] h-px bg-terra/40" />
-                <RoofMotif className="absolute inset-x-0 bottom-0 h-1/2 w-full text-primary/25" />
-                <p className="absolute inset-x-0 bottom-6 text-center text-xs text-muted-foreground">
-                  {SITE.city}, {SITE.region}
-                </p>
-              </div>
-            </div>
-          </div>
+          {/* Hero visual: the newest published listing. Streamed so the
+              headline paints first; hidden on phones so the search entry
+              point stays close to the headline. */}
+          <Suspense fallback={<HeroShowcaseSkeleton />}>
+            <HeroShowcase />
+          </Suspense>
         </div>
 
         {/* Search entry point, kept inside the hero as one editorial block. */}
@@ -479,7 +564,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/search"
-            className="text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra"
+            className="text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra-text-hover"
           >
             Lihat semua kost
           </Link>
@@ -525,19 +610,33 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
-            {ADVANTAGES.map((item) => (
-              <div key={item.title} className="border-t border-border pt-5">
-                <item.icon
-                  className="size-[18px] text-terra-text"
-                  aria-hidden="true"
-                />
-                <h3 className="mt-4 text-[0.9375rem] font-semibold text-foreground">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
+          <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+            {ADVANTAGES.map((item, index) => (
+              <div
+                key={item.title}
+                className={
+                  index === 0
+                    ? "border-t border-border pt-6 md:col-span-2 md:flex md:items-start md:gap-6"
+                    : "border-t border-border pt-6"
+                }
+              >
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-foreground">
+                  <item.icon className="size-5" aria-hidden="true" />
+                </span>
+                <div className={index === 0 ? "mt-4 md:mt-0" : "mt-4"}>
+                  <h3
+                    className={
+                      index === 0
+                        ? "text-lg font-semibold tracking-tight text-foreground"
+                        : "text-[0.9375rem] font-semibold text-foreground"
+                    }
+                  >
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -555,7 +654,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/cara-kerja"
-              className="mt-4 inline-flex text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra"
+              className="mt-4 inline-flex text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra-text-hover"
             >
               Panduan lengkap
             </Link>
@@ -564,19 +663,19 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Closing CTA stays on warm paper. A blue slab here would fight the
-          light-first palette; blue remains the action colour instead. */}
+      {/* Closing CTA is the one dark moment on the page: it closes the
+          narrative with authority and keeps terracotta for the action. */}
       <section aria-labelledby="cta-title" className="mt-20 sm:mt-28">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-paper px-6 py-12 sm:px-10 sm:py-16">
+        <div className="relative overflow-hidden rounded-2xl bg-rail px-6 py-12 text-rail-foreground sm:px-10 sm:py-16">
           <div
             aria-hidden="true"
-            className="arch pointer-events-none absolute -right-16 -bottom-24 hidden h-80 w-64 border border-border bg-wall/50 lg:block"
+            className="arch pointer-events-none absolute -right-16 -bottom-24 hidden h-80 w-64 border border-rail-border bg-rail-raised/40 lg:block"
           />
           <div className="relative max-w-xl">
-            <h2 id="cta-title" className="type-section text-primary">
+            <h2 id="cta-title" className="type-section text-rail-foreground">
               Mulai dari satu kecamatan.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            <p className="mt-3 text-sm leading-relaxed text-rail-muted sm:text-base">
               Cari kost yang sudah dipublikasikan di sekitar Anda, lalu
               bandingkan detailnya dengan tenang.
             </p>
@@ -584,7 +683,7 @@ export default async function HomePage() {
               <Button asChild size="lg">
                 <Link href="/search">Cari kost</Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
+              <Button asChild variant="outline-inverse" size="lg">
                 <Link href="/register">Buat akun pemilik</Link>
               </Button>
             </div>

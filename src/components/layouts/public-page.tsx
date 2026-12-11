@@ -136,7 +136,7 @@ export function AsideCard({
       {action ? (
         <Link
           href={action.href}
-          className="mt-3.5 inline-flex text-sm font-medium text-terra-text underline underline-offset-4 transition-colors hover:text-terra-text/80"
+          className="mt-3.5 inline-flex text-sm font-medium text-terra-text underline underline-offset-4 transition-colors hover:text-terra-text-hover"
         >
           {action.label}
         </Link>

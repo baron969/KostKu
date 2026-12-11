@@ -24,7 +24,7 @@ export type BadgeTone = (typeof badgeTones)[number];
 
 const tones: Record<BadgeTone, string> = {
   neutral: "bg-surface-muted text-muted-foreground ring-border",
-  primary: "bg-primary-soft text-primary-soft-foreground ring-primary/20",
+  primary: "bg-primary-soft text-primary-soft-foreground ring-terra/30",
   success:
     "bg-success-soft text-success-soft-foreground ring-success/25",
   warning:
@@ -35,7 +35,7 @@ const tones: Record<BadgeTone, string> = {
 
 const dots: Record<BadgeTone, string> = {
   neutral: "bg-muted-foreground",
-  primary: "bg-primary",
+  primary: "bg-terra-strong",
   success: "bg-success",
   warning: "bg-warning",
   danger: "bg-danger",

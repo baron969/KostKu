@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Instrument_Sans, Newsreader } from "next/font/google";
+import { Geist_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 
 import { env } from "@/lib/env";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
-// Instrument Sans carries the interface; Newsreader is reserved for hero and
-// editorial headlines (design.md §5.1). Both are exposed as CSS variables so
+// Plus Jakarta Sans carries the interface; Newsreader is reserved for hero and
+// editorial headlines (design.md §4). Both are exposed as CSS variables so
 // `--font-sans` and `--font-display` can reference them.
-const instrumentSans = Instrument_Sans({
-  variable: "--font-instrument",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
@@ -60,18 +60,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Matches --background so mobile browser chrome blends into the page.
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#efe9df" },
-    { media: "(prefers-color-scheme: dark)", color: "#161513" },
-  ],
+  // Matches the light `--background` default in globals.css. The site is
+  // light-first (design.md §4); the browser chrome should not turn dark just
+  // because the OS prefers dark.
+  themeColor: "#f3efe7",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${instrumentSans.variable} ${newsreader.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${newsreader.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">

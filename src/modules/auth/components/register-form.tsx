@@ -182,7 +182,7 @@ export function RegisterForm() {
         Sudah punya akun?{" "}
         <Link
           href="/login"
-          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
+          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text-hover"
         >
           Masuk
         </Link>

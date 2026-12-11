@@ -21,7 +21,7 @@ import { PublicMobileMenu, PublicNav } from "./public-nav";
 function AccountActions({ session }: { session: boolean }) {
   if (session) {
     return (
-      <Button asChild size="sm">
+      <Button asChild>
         <Link href="/dashboard">Dashboard</Link>
       </Button>
     );
@@ -31,11 +31,11 @@ function AccountActions({ session }: { session: boolean }) {
     <>
       <Link
         href="/login"
-        className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:text-terra-text"
+        className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:text-terra-text"
       >
         Masuk
       </Link>
-      <Button asChild size="sm">
+      <Button asChild>
         <Link href="/register">Daftar</Link>
       </Button>
     </>
@@ -51,8 +51,8 @@ function AccountActionsSkeleton() {
   return (
     <div role="status" aria-busy="true" className="flex items-center gap-2">
       <span className="sr-only">Memuat status akun</span>
-      <Skeleton className="h-9 w-20" />
-      <Skeleton className="h-9 w-16" />
+      <Skeleton className="h-11 w-20" />
+      <Skeleton className="h-11 w-16" />
     </div>
   );
 }
@@ -79,11 +79,11 @@ export function Wordmark({ className }: { className?: string }) {
 
 export function PublicHeader({ session }: { session?: boolean }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-wall/85 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-border bg-wall">
       <div className="mx-auto flex h-16 w-full max-w-page items-center gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className="rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
+          className="inline-flex min-h-11 items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-wall"
         >
           <Wordmark />
           <span className="sr-only">Beranda {SITE.name}</span>

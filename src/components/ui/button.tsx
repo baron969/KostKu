@@ -8,8 +8,8 @@ import type { ComponentProps, ReactNode } from "react";
  * Button.
  *
  * Variants map to intent, sizes map to density. Every size keeps a >=44px
- * touch target on the `md` and `lg` steps; `sm` is 36px and is therefore
- * reserved for dense toolbars and desktop-only contexts.
+ * touch target on the `md`, `lg`, and `icon` steps; `sm` is 40px and is
+ * therefore reserved for dense toolbars and desktop-only contexts.
  */
 
 export const buttonVariants = [
@@ -19,6 +19,7 @@ export const buttonVariants = [
   "ghost",
   "danger",
   "link",
+  "outline-inverse",
 ] as const;
 
 export const buttonSizes = ["sm", "md", "lg", "icon"] as const;
@@ -36,26 +37,29 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-primary text-primary-foreground shadow-xs hover:bg-primary-hover active:bg-primary-hover",
+    "bg-terra text-on-terra shadow-xs hover:bg-terra-hover active:bg-terra-hover",
   secondary:
     "border border-border bg-surface text-foreground shadow-xs hover:bg-accent active:bg-accent",
   outline:
     "border border-border-strong bg-transparent text-foreground hover:bg-accent active:bg-accent/80",
   ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
   danger:
-    "bg-danger text-white shadow-xs hover:bg-danger/90 active:bg-danger/95",
-  link: "text-terra-text underline underline-offset-4 hover:text-terra",
+    "bg-danger-solid text-white shadow-xs hover:bg-danger-solid-hover active:bg-danger-solid-hover",
+  link: "text-terra-text underline underline-offset-4 hover:text-terra-text-hover",
+  // Secondary action on the always-dark closing panel.
+  "outline-inverse":
+    "border border-rail-foreground/40 bg-transparent text-rail-foreground hover:bg-rail-raised hover:text-rail-foreground active:bg-rail-raised/80",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  // 36px — navigation and dense toolbars (design.md §8.1).
-  sm: "h-9 px-4 text-sm [&_svg]:size-4",
-  // 40px — default form action.
-  md: "h-10 px-4 text-sm [&_svg]:size-4",
+  // 40px — desktop-dense toolbars; never the only control on a phone.
+  sm: "h-10 px-4 text-sm [&_svg]:size-4",
+  // 44px — default form action, meets the touch target minimum.
+  md: "h-11 px-4 text-sm [&_svg]:size-4",
   // 44px — hero and comfortable touch targets.
   lg: "h-11 px-5 text-[0.9375rem] [&_svg]:size-[18px]",
-  // 40x40 icon-only. Requires an accessible label from the caller.
-  icon: "size-10 [&_svg]:size-[18px]",
+  // 44x44 icon-only. Requires an accessible label from the caller.
+  icon: "size-11 [&_svg]:size-[18px]",
 };
 
 export type ButtonProps = ComponentProps<"button"> & {

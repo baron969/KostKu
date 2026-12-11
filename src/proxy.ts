@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getSessionCookie } from "better-auth/cookies";
-import { PROTECTED_ROUTE_ROLES } from "@/lib/permissions";
+import { matchProtectedRoute } from "@/lib/permissions";
 
 /**
  * Next.js 16 renamed `middleware.ts` → `proxy.ts`.
@@ -22,9 +22,7 @@ export function proxy(request: NextRequest) {
     cookiePrefix: "kostku",
   });
 
-  const protectedRoute = PROTECTED_ROUTE_ROLES.find(
-    (route) => pathname === route.prefix || pathname.startsWith(`${route.prefix}/`),
-  );
+  const protectedRoute = matchProtectedRoute(pathname);
 
   // ── Unauthenticated visitor hitting a protected area ──────────
   if (protectedRoute && !sessionCookie) {

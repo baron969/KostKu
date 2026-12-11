@@ -65,7 +65,7 @@ export function ForgotPasswordForm() {
         <p className="text-center text-sm text-muted-foreground">
           <Link
             href="/login"
-            className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
+            className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text-hover"
           >
             Kembali ke halaman masuk
           </Link>
@@ -114,7 +114,7 @@ export function ForgotPasswordForm() {
         Ingat password Anda?{" "}
         <Link
           href="/login"
-          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text/80"
+          className="font-medium text-terra-text underline underline-offset-4 hover:text-terra-text-hover"
         >
           Masuk
         </Link>

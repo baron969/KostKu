@@ -109,7 +109,7 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
   if (property.images.length === 0) {
     return (
       <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-muted">
-        <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-primary/15" />
+        <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-terra/30" />
         <span className="relative flex flex-col items-center gap-1.5 text-muted-foreground">
           <Building2 className="size-[18px]" aria-hidden="true" />
           <span className="text-xs">Foto belum tersedia</span>
@@ -131,7 +131,7 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
             src={primary.imageUrl}
             alt={`${property.name} — foto 1`}
             fill
-            priority
+            preload
             sizes="(min-width: 1024px) 60rem, 100vw"
             className="object-cover"
             unoptimized={primary.imageUrl.endsWith(".svg")}
@@ -149,7 +149,7 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
             src={primary.imageUrl}
             alt={`${property.name} — foto 1`}
             fill
-            priority
+            preload
             sizes="(min-width: 1024px) 44rem, 100vw"
             className="object-cover"
             unoptimized={primary.imageUrl.endsWith(".svg")}
@@ -395,7 +395,7 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
 
           <Link
             href={`/search?district=${property.district.slug}`}
-            className="mt-4 inline-flex text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra"
+            className="mt-4 inline-flex text-sm font-medium text-terra-text transition-colors duration-150 hover:text-terra-text-hover"
           >
             Lihat kost lain di {property.district.name}
           </Link>

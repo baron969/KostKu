@@ -42,7 +42,14 @@ function cheapestOption(property: PropertyCardData) {
  * whole card, and the price never loses its rental period. Only data that
  * actually exists on the listing is rendered — no invented rating or badges.
  */
-export function PropertyCard({ property }: { property: PropertyCardData }) {
+export function PropertyCard({
+  property,
+  eager = false,
+}: {
+  property: PropertyCardData;
+  /** Set on the first card of a results list so the LCP image is not lazy. */
+  eager?: boolean;
+}) {
   const cover = property.images[0]?.imageUrl;
   const boardingLabel =
     BOARDING_LABEL[property.boardingType] ?? property.boardingType;
@@ -68,6 +75,8 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
                 src={cover}
                 alt={`${property.name}, ${boardingLabel} di ${property.district.name}`}
                 fill
+                loading={eager ? "eager" : undefined}
+                fetchPriority={eager ? "high" : undefined}
                 sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
                 className="object-cover"
                 unoptimized={cover.endsWith(".svg")}
@@ -75,7 +84,7 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
             </div>
           ) : (
             <div className="flex h-full items-center justify-center">
-              <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-primary/15" />
+              <RoofMotif className="absolute inset-x-0 bottom-0 h-2/3 w-full text-terra/30" />
               <span className="relative flex flex-col items-center gap-1.5 text-muted-foreground">
                 <Building2 className="size-[18px]" aria-hidden="true" />
                 <span className="text-xs">Foto belum tersedia</span>
@@ -134,7 +143,7 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
                 </p>
               )}
             </div>
-            <span className="shrink-0 text-sm font-medium text-terra-text transition-colors duration-150 group-hover:text-terra">
+            <span className="shrink-0 text-sm font-medium text-terra-text transition-colors duration-150 group-hover:text-terra-text-hover">
               Lihat detail
             </span>
           </div>
