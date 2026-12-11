@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -134,8 +133,9 @@ function HeroSearchSkeleton() {
 }
 
 /**
- * Editorial arch used when no published listing has a photo yet. It is a line
- * reference to the curved roofs of Padang, not a stand-in for a property.
+ * Editorial arch beside the headline. It is a line reference to the curved
+ * roofs of Padang, deliberately not a property: no listing photo, name, or
+ * price, so the hero stays a headline rather than a featured listing.
  */
 function HeroFallback() {
   return (
@@ -155,82 +155,6 @@ function HeroFallback() {
         </div>
       </div>
     </div>
-  );
-}
-
-function HeroShowcaseSkeleton() {
-  return (
-    <div className="relative mx-auto hidden w-full max-w-[22rem] sm:block lg:mx-0 lg:justify-self-end">
-      <div className="arch relative aspect-[4/5] w-full overflow-hidden border border-border bg-paper">
-        <span className="sr-only">Memuat listing terbaru</span>
-        <div className="absolute inset-x-0 bottom-0 space-y-2 p-5">
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="h-4 w-28" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Hero visual: the most recent published listing, shown with its own photo and
- * recorded price. Real content beats a decorative panel, and it gives the hero
- * a single focal point. Falls back to the arch motif when no photo exists.
- */
-async function HeroShowcase() {
-  await connection();
-  const [latest] = await getFeaturedProperties();
-
-  if (!latest) return <HeroFallback />;
-
-  const cover = latest.images[0]?.imageUrl;
-  if (!cover) return <HeroFallback />;
-
-  const options = latest.rooms.flatMap((room) => room.rentalOptions);
-  const cheapest = options.reduce<(typeof options)[number] | null>(
-    (best, option) =>
-      !best || Number(option.price) < Number(best.price) ? option : best,
-    null,
-  );
-
-  return (
-    <Link
-      href={`/kost/${latest.slug}`}
-      className="group relative mx-auto hidden w-full max-w-[22rem] sm:block lg:mx-0 lg:justify-self-end"
-    >
-      <div
-        aria-hidden="true"
-        className="arch absolute inset-0 translate-x-3 -translate-y-3 border border-border bg-wall/60"
-      />
-      <div className="arch relative overflow-hidden border border-border bg-paper">
-        <div className="hero-curtain relative aspect-[4/5] w-full">
-          <Image
-            src={cover}
-            alt={`${latest.name} di ${latest.district.name}`}
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 22rem, 100vw"
-            className="object-cover transition-transform duration-500 ease-soft group-hover:scale-[1.03]"
-            unoptimized={cover.endsWith(".svg")}
-          />
-          {/* Scrim: the caption sits on arbitrary property photos, so it needs
-              a guaranteed dark band to hold cream text at 4.5:1. */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1d201b]/90 via-[#1d201b]/45 to-transparent p-5 pt-20 text-cream">
-            <p className="text-xs text-cream/85">{latest.district.name}</p>
-            <p className="mt-1 text-[0.9375rem] leading-snug font-semibold">
-              {latest.name}
-            </p>
-            <p className="mt-1.5 text-sm tabular-nums text-cream/90">
-              {cheapest
-                ? `Mulai Rp${Number(cheapest.price).toLocaleString("id-ID")} / ${cheapest.durationMonths} bulan`
-                : "Harga belum dicatat"}
-            </p>
-          </div>
-        </div>
-      </div>
-    </Link>
   );
 }
 
@@ -499,9 +423,9 @@ export default async function HomePage() {
 
       {/*
         Hero. The page opens on the warm wall: Newsreader carries the headline,
-        charcoal holds the text, and the arch frames the newest published
-        listing as the one focal point. The headline block is the site's single
-        orchestrated entrance.
+        charcoal holds the text, and the arch motif sits beside it as a
+        decorative panel, not a featured listing. The headline block is the
+        site's single orchestrated entrance.
       */}
       <section className="relative isolate overflow-hidden">
         <div className="mx-auto grid w-full max-w-page gap-12 px-4 pt-10 pb-12 sm:px-6 sm:pt-14 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-16 lg:pt-16 lg:pb-16">
@@ -530,12 +454,9 @@ export default async function HomePage() {
             </p>
           </div>
 
-          {/* Hero visual: the newest published listing. Streamed so the
-              headline paints first; hidden on phones so the search entry
-              point stays close to the headline. */}
-          <Suspense fallback={<HeroShowcaseSkeleton />}>
-            <HeroShowcase />
-          </Suspense>
+          {/* Decorative arch motif, not a listing. Hidden on phones so the
+              search entry point stays close to the headline. */}
+          <HeroFallback />
         </div>
 
         {/* Search entry point, kept inside the hero as one editorial block. */}
