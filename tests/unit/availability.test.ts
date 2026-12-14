@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { summarizeUnitAvailability } from "@/lib/availability";
+import {
+  getAvailabilityState,
+  summarizeUnitAvailability,
+} from "@/lib/availability";
 
 const free = { status: "ACTIVE", leases: [], bookings: [] };
 const leased = { status: "ACTIVE", leases: [{ id: "l1" }], bookings: [] };
@@ -39,5 +42,28 @@ describe("summarizeUnitAvailability", () => {
       totalActiveUnits: 0,
       availableUnits: 0,
     });
+  });
+});
+
+describe("getAvailabilityState", () => {
+  it("labels a summary with a free unit as available", () => {
+    expect(
+      getAvailabilityState({ totalActiveUnits: 3, availableUnits: 1 }),
+    ).toBe("available");
+  });
+
+  it("labels recorded-but-occupied units as full", () => {
+    expect(
+      getAvailabilityState(summarizeUnitAvailability([leased, booked])),
+    ).toBe("full");
+  });
+
+  it("labels properties without recorded active units as unknown, not full", () => {
+    expect(getAvailabilityState(summarizeUnitAvailability([]))).toBe(
+      "unknown",
+    );
+    expect(
+      getAvailabilityState(summarizeUnitAvailability([maintenance])),
+    ).toBe("unknown");
   });
 });

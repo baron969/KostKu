@@ -1,4 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import {
+  startOfUtcDay,
+  summarizeUnitAvailability,
+} from "@/lib/availability";
 import { BLOCKING_BOOKING_STATUSES } from "@/modules/booking/lib/date-overlap";
 import type { PropertyStatus } from "@/generated/prisma/enums";
 
@@ -64,12 +68,6 @@ export type OwnerPropertyListItem = OwnerPropertySummary & {
   address: string;
   updatedAt: Date;
 };
-
-function startOfUtcDay(date: Date) {
-  const value = new Date(date);
-  value.setUTCHours(0, 0, 0, 0);
-  return value;
-}
 
 function daysAgo(day: Date, amount: number) {
   const value = new Date(day);
@@ -417,6 +415,291 @@ export async function getOwnerPropertyForEdit(ownerId: string, id: string) {
       status: true,
       slug: true,
       updatedAt: true,
+      facilities: { select: { facilityId: true } },
+      rules: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, title: true, description: true, isActive: true },
+      },
+    },
+  });
+}
+
+export async function getOwnerFacilities() {
+  return prisma.facility.findMany({
+    where: { isActive: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+}
+
+export type OwnerRoomUnit = {
+  id: string;
+  unitCode: string;
+  status: string;
+  occupied: boolean;
+};
+
+export type OwnerRoomListItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  occupancy: {
+    totalUnits: number;
+    availableUnits: number;
+    occupiedUnits: number;
+  };
+  units: OwnerRoomUnit[];
+  rentalOptions: {
+    id: string;
+    durationMonths: number;
+    price: number;
+    dpAmount: number;
+    isActive: boolean;
+  }[];
+  facilities: { id: string; name: string }[];
+};
+
+/**
+ * Rooms of one owned property (§5.6), with per-unit overlap rows so counts
+ * reuse the same availability summary as the public catalogue.
+ */
+export async function getOwnerRooms(
+  ownerId: string,
+  propertyId: string,
+): Promise<OwnerRoomListItem[]> {
+  const today = startOfUtcDay(new Date());
+  const covering = { startDate: { lte: today }, endDate: { gt: today } };
+
+  const rooms = await prisma.room.findMany({
+    where: { propertyId, property: { ownerId } },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      units: {
+        orderBy: { unitCode: "asc" },
+        select: {
+          id: true,
+          unitCode: true,
+          status: true,
+          leases: {
+            where: { status: "ACTIVE", ...covering },
+            select: { id: true },
+          },
+          bookings: {
+            where: {
+              status: { in: [...BLOCKING_BOOKING_STATUSES] },
+              ...covering,
+            },
+            select: { id: true },
+          },
+        },
+      },
+      rentalOptions: {
+        orderBy: { durationMonths: "asc" },
+        select: {
+          id: true,
+          durationMonths: true,
+          price: true,
+          dpAmount: true,
+          isActive: true,
+        },
+      },
+      facilities: {
+        select: { facility: { select: { id: true, name: true } } },
+      },
+    },
+  });
+
+  return rooms.map((room) => {
+    const summary = summarizeUnitAvailability(room.units);
+    return {
+      id: room.id,
+      name: room.name,
+      description: room.description,
+      occupancy: {
+        totalUnits: room.units.length,
+        availableUnits: summary.availableUnits,
+        occupiedUnits: room.units.filter(
+          (unit) => unit.leases.length > 0 || unit.bookings.length > 0,
+        ).length,
+      },
+      units: room.units.map((unit) => ({
+        id: unit.id,
+        unitCode: unit.unitCode,
+        status: unit.status,
+        occupied: unit.leases.length > 0 || unit.bookings.length > 0,
+      })),
+      rentalOptions: room.rentalOptions.map((option) => ({
+        id: option.id,
+        durationMonths: option.durationMonths,
+        price: Number(option.price),
+        dpAmount: Number(option.dpAmount),
+        isActive: option.isActive,
+      })),
+      facilities: room.facilities.map(({ facility }) => facility),
+    };
+  });
+}
+
+export async function getOwnerPropertyRoomCounts(ownerId: string) {
+  return prisma.property.findMany({
+    where: { ownerId },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      _count: { select: { rooms: true } },
+    },
+  });
+}
+
+export async function getOwnerPropertyPhotos(
+  ownerId: string,
+  propertyId: string,
+) {
+  return prisma.propertyImage.findMany({
+    where: { propertyId, property: { ownerId } },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: { id: true, imageUrl: true, sortOrder: true },
+  });
+}
+
+export async function getOwnerTenants(ownerId: string) {
+  const leases = await prisma.lease.findMany({
+    where: { roomUnit: { room: { property: { ownerId } } } },
+    orderBy: { startDate: "desc" },
+    select: {
+      id: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      tenant: {
+        select: { id: true, name: true, email: true, phone: true, image: true },
+      },
+      roomUnit: {
+        select: {
+          id: true,
+          unitCode: true,
+          room: {
+            select: {
+              id: true,
+              name: true,
+              property: { select: { id: true, name: true, slug: true } },
+            },
+          },
+        },
+      },
+      _count: { select: { invoices: true } },
+    },
+  });
+
+  return leases.map((lease) => ({
+    id: lease.id,
+    status: lease.status,
+    startDate: lease.startDate,
+    endDate: lease.endDate,
+    tenant: lease.tenant,
+    unitCode: lease.roomUnit.unitCode,
+    roomId: lease.roomUnit.room.id,
+    roomName: lease.roomUnit.room.name,
+    propertyId: lease.roomUnit.room.property.id,
+    propertyName: lease.roomUnit.room.property.name,
+    propertySlug: lease.roomUnit.room.property.slug,
+    invoiceCount: lease._count.invoices,
+  }));
+}
+
+export async function getOwnerTenantLease(ownerId: string, leaseId: string) {
+  return prisma.lease.findFirst({
+    where: { id: leaseId, roomUnit: { room: { property: { ownerId } } } },
+    select: {
+      id: true,
+      status: true,
+      startDate: true,
+      endDate: true,
+      bookingId: true,
+      tenant: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          image: true,
+          createdAt: true,
+          profile: { select: { address: true, birthDate: true } },
+        },
+      },
+      roomUnit: {
+        select: {
+          id: true,
+          unitCode: true,
+          room: {
+            select: {
+              id: true,
+              name: true,
+              property: { select: { id: true, name: true, slug: true } },
+            },
+          },
+        },
+      },
+      _count: { select: { invoices: true } },
+    },
+  });
+}
+
+/** Registered tenant accounts an owner can record as occupants (§5.7). */
+export async function getTenantOptions() {
+  return prisma.user.findMany({
+    where: { role: "TENANT" },
+    orderBy: { name: "asc" },
+    take: 500,
+    select: { id: true, name: true, email: true },
+  });
+}
+
+/** Property → room → unit tree for the occupancy form's cascading selects. */
+export async function getOwnerUnitTree(ownerId: string) {
+  return prisma.property.findMany({
+    where: { ownerId },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      rooms: {
+        orderBy: { createdAt: "asc" },
+        select: {
+          id: true,
+          name: true,
+          units: {
+            orderBy: { unitCode: "asc" },
+            select: { id: true, unitCode: true, status: true },
+          },
+        },
+      },
+    },
+  });
+}
+
+export async function getOwnerSettings(userId: string) {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      phone: true,
+      role: true,
+      status: true,
+      emailVerified: true,
+      showWhatsAppContact: true,
+      createdAt: true,
+      notificationPreferences: {
+        select: { notificationType: true, isEnabled: true },
+      },
     },
   });
 }
@@ -428,6 +711,7 @@ export async function getOwnerProfile(userId: string) {
       name: true,
       email: true,
       phone: true,
+      showWhatsAppContact: true,
       image: true,
       createdAt: true,
       profile: { select: { address: true, birthDate: true } },

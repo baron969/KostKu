@@ -9,36 +9,21 @@
 > **Status:** In Development  
 > **Target:** MVP (Minimum Viable Product)
 
----
+## 13.4 Code Quality
+- [x] Tidak ada TypeScript error
+- [x] Tidak ada ESLint error
+- [x] Tidak ada broken import
+- [~] Tidak ada unused component
+- [~] Tidak ada dead code
+- [x] Tidak ada duplikasi logic yang tidak diperlukan
+- [x] Build production berhasil
+- [x] Tidak ada console error yang tidak ditangani
 
-# 1. PROJECT FOUNDATION
-
-## 1.1 Project Setup
-- [x] Inisialisasi project Next.js
-- [x] Konfigurasi TypeScript
-- [x] Konfigurasi Tailwind CSS
-- [x] Setup Prisma ORM
-- [x] Konfigurasi koneksi MySQL
-- [x] Rapikan struktur folder project
-- [x] Buat standar penamaan file dan komponen
-- [x] Buat standar penulisan kode
-- [x] Buat konfigurasi environment variables
-- [x] Buat konfigurasi global error handling
-- [ ] Buat konfigurasi logging
-- [x] Pastikan seluruh dependency yang digunakan terdokumentasi
-
-## 1.2 Database
-- [x] Setup database MySQL
-- [x] Setup Prisma Client
-- [x] Audit seluruh database schema
-- [x] Pastikan seluruh relasi antar-model benar
-- [x] Pastikan seluruh field memiliki tipe data yang sesuai
-- [x] Tambahkan index pada kolom yang sering digunakan untuk pencarian
-- [x] Tambahkan unique constraint yang diperlukan
-- [x] Buat database seed
-- [x] Buat data dummy untuk development
-- [x] Dokumentasikan struktur database
-- [x] Uji migration dari database kosong
+> **Catatan 13.4 (13 Desember 2026, selesai):** Seluruh error typecheck (15) dan kegagalan build diperbaiki pada 13 Desember 2026. Perbaikan `tenant/queries.ts`: pemanggilan `propertyCardSelect()` diubah ke konstanta objek `propertyCardSelect` (5 titik). Alur registrasi dua-langkah yang tidak pernah terhubung dan definisinya tidak ada di branch mana pun dihapus (`role-selection-form.tsx`, `role-options.ts`, halaman `register/data`) atas keputusan pemilik; alur satu-langkah di `/register` dipertahankan tanpa perubahan perilaku (`/register/data` kini 404). Dedup aman: `BOARDING_LABEL` publik disatukan di `property-card.tsx` (halaman detail mengimpornya), `startOfUtcDay` disatukan di `src/lib/availability.ts` (dipakai owner + public queries), dan ekspor tak perlu `Wordmark`/`PublicHeader`/`PublicFooter` di `public-shell.tsx` dicabut (tetap dipakai internal). Pemanggilan format sebaris per konteks dibiarkan. Warning uncached-data pada `/tenant/search-history` dan `/tenant/activity` diatasi dengan `export const instant = false` mengikuti pola halaman notifikasi.
+>
+> **Verifikasi 13 Desember 2026:** `npm run typecheck` lulus 0 error; `npm run lint` lulus 0 error (4 warning lama di `.github`); `npm test` 14 file / 96 test lulus; `npm run build` berhasil; `npm run start` smoke test rute publik dan auth 200, `/register/data` 404, dan konsol browser Chromium bersih (0 error) di `/search`, `/tenant/search-history`, `/tenant/activity`, `/tenant/dashboard`, `/tenant/notifications` dengan sesi tenant uji (akun uji dihapus setelahnya).
+>
+> **Item yang tetap `[~]`:** "Tidak ada unused component" dan "Tidak ada dead code" tetap sebagian karena `FavoriteButton`, query tenant (`getFavoriteProperties`, `getRecentlyViewedProperties`, `getRecommendedProperties`, `getTenantProfile`, `getFavoritePropertyIds`), dan primitif `DropdownLabel`/`DropdownCheckboxItem` sengaja dipertahankan untuk Tahap 3 (§6.1–6.3 pada urutan pengerjaan), bukan dihapus.
 
 ---
 
@@ -74,7 +59,7 @@
 - [x] Role Admin
 - [~] Middleware proteksi halaman berdasarkan role
 - [x] Server-side authorization
-- [ ] Proteksi API berdasarkan role
+- [~] Proteksi API berdasarkan role
 - [~] Proteksi akses data antar pengguna
 - [x] Pastikan pencari kost tidak dapat mengakses dashboard pemilik
 - [x] Pastikan pemilik kost tidak dapat mengakses dashboard admin
@@ -85,8 +70,8 @@
 > **Catatan 2.2**
 >
 > - `src/proxy.ts` hanya memeriksa keberadaan cookie (optimistic). Pembatasan role yang otoritatif dilakukan di layout/page lewat `requireRole`; karena itu item middleware ditandai sebagian.
-> - Belum ada route API kustom. Helper `requireApiRole` tersedia tetapi belum dipakai, sehingga proteksi API berdasarkan role belum dapat diverifikasi.
-> - Helper kepemilikan (`assertPropertyOwnership`, `assertBookingAccess`, `assertPaymentVerifier`) tersedia, tetapi belum dipakai karena fitur mutasi properti/booking belum dibangun.
+> - Route API kustom yang ada: `POST /api/tenant/contacts` dan `POST /api/tenant/search-history` (keduanya khusus TENANT lewat `requireApiRole`, rate-limited, dan divalidasi Zod), `POST /api/properties/[slug]/view` (publik by design, rate-limited), dan `GET /uploads/avatars/[file]` (penyajian avatar). Item ini tetap sebagian karena belum ada matriks proteksi role untuk seluruh API, dan helper `requireApiRole` baru dipakai di dua route tenant tersebut.
+> - Helper kepemilikan (`assertPropertyOwnership`, `assertBookingAccess`, `assertPaymentVerifier`) tersedia dan lulus unit test. `assertPropertyOwnership` sudah dipakai Server Action properti owner; helper booking dan pembayaran belum punya pemakai karena modul booking/pembayaran belum dibangun.
 > - Tindakan admin yang mengubah data pemilik belum ada (halaman admin masih placeholder), sehingga item terkait belum bisa diuji.
 > - Manipulasi request yang diuji: registrasi dengan role `ADMIN` ditolak, cookie sesi yang diubah/dicabut ditolak, dan akses lintas dashboard antar-role dialihkan.
 
@@ -119,7 +104,7 @@
 # 4. KOST DISCOVERY (PENCARIAN KOST)
 
 ## 4.1 Halaman Daftar Kost
-- [~] Tampilkan seluruh kost yang aktif dan dipublikasikan
+- [x] Tampilkan seluruh kost yang aktif dan dipublikasikan
 - [x] Buat komponen Kost Card
 - [x] Tampilkan foto utama kost
 - [x] Tampilkan nama kost
@@ -127,42 +112,88 @@
 - [x] Tampilkan harga
 - [x] Tampilkan tipe kost
 - [x] Tampilkan fasilitas utama
-- [ ] Tampilkan status ketersediaan
-- [ ] Pagination atau infinite scroll
+- [x] Tampilkan status ketersediaan
+- [x] Pagination atau infinite scroll
 - [x] Loading state
 - [x] Empty state
-- [~] Error state
+- [x] Error state
 
 ## 4.2 Search & Filter
 - [x] Pencarian berdasarkan nama kost
 - [x] Pencarian berdasarkan lokasi
-- [ ] Filter berdasarkan harga minimum
-- [ ] Filter berdasarkan harga maksimum
-- [ ] Filter berdasarkan tipe kost
-- [ ] Filter berdasarkan fasilitas
-- [ ] Filter berdasarkan ketersediaan kamar
-- [ ] Sorting berdasarkan harga termurah
-- [ ] Sorting berdasarkan harga termahal
-- [~] Sorting berdasarkan terbaru
+- [x] Filter berdasarkan harga minimum
+- [x] Filter berdasarkan harga maksimum
+- [x] Filter berdasarkan tipe kost
+- [x] Filter berdasarkan fasilitas
+- [x] Filter berdasarkan ketersediaan kamar
+- [x] Sorting berdasarkan harga termurah
+- [x] Sorting berdasarkan harga termahal
+- [x] Sorting berdasarkan terbaru
 - [x] Reset seluruh filter
 - [x] Sinkronisasi filter dengan URL query parameters
 
 ## 4.3 Detail Kost
 - [x] Halaman detail kost
 - [x] Galeri foto kost
-- [~] Informasi lengkap kost
+- [x] Informasi lengkap kost
 - [~] Informasi pemilik
 - [x] Alamat kost
 - [x] Deskripsi kost
 - [x] Daftar fasilitas
 - [x] Informasi harga
 - [x] Informasi tipe kamar
-- [ ] Informasi ketersediaan
+- [x] Informasi ketersediaan
 - [x] Peraturan kost
-- [ ] Informasi kontak pemilik
-- [ ] Tombol menghubungi pemilik
-- [ ] Kost serupa atau rekomendasi
+- [~] Informasi kontak pemilik
+- [x] Tombol menghubungi pemilik
+- [x] Kost serupa atau rekomendasi
 - [x] Metadata SEO untuk detail kost
+
+> **Catatan 4.1–4.3 (13 Desember 2026)**
+>
+> - Parameter pencarian mengikuti TDD §11.1 (`district`, `minPrice`, `maxPrice`, `facilities`, `boardingType`, `availability`, `page`, `sort`) dan dinormalisasi di `src/lib/search-params.ts` sebelum menyentuh Prisma. Nilai tidak valid (termasuk rentang harga terbalik) menghapus filter terkait, bukan menggagalkan halaman.
+> - Semantik filter harga: properti lolos bila **ada RentalOption aktif** yang harganya di dalam rentang (filter di database pada `rental_options.price`, TDD §11.2), bukan hanya harga termurahnya. Semantik fasilitas: properti harus memiliki **semua** fasilitas yang dipilih.
+> - Ketersediaan mengikuti TDD §11.3 dan dihitung dari unit tercatat (`src/lib/availability.ts`): `Tersedia` bila ada unit ACTIVE tanpa lease aktif/booking pemblokir (APPROVED, PAYMENT_REVIEW, CONFIRMED) yang mencakup hari ini; `Penuh` bila unit ACTIVE tercatat tetapi semua terhalang; `Ketersediaan belum dicatat` bila belum ada unit ACTIVE tercatat. Data demo saat ini belum memiliki unit apa pun, sehingga seluruh katalog berlabel "belum dicatat" dan filter "Hanya yang tersedia" mengembalikan empty state secara jujur. Status adalah potret hari ini, bukan jaminan kamar masih tersedia saat booking dilakukan.
+> - Sorting harga memakai opsi sewa aktif termurah per properti; properti tanpa harga aktif selalu terakhir pada kedua arah. Pagination server-side 12 per halaman (contoh `limit=12` pada TDD §11.1) dengan kontrol nomor halaman + Sebelumnya/Berikutnya; `page` di luar rentang di-clamp ke halaman terakhir.
+> - Error state: bila query hasil pencarian gagal, halaman menampilkan state error dengan aksi "Coba lagi" (URL yang sama) dan "Reset filter", bukan error boundary global.
+> - Kost serupa pada halaman detail: maksimal 3 properti published selain properti itu sendiri, prioritaskan kecamatan yang sama lalu lengkapi dengan tipe kost yang sama, urut terbaru. Panel ringkasan detail kini juga menampilkan baris Ketersediaan.
+> - `SearchHistoryTracker` kini terpasang di `/search` untuk tenant yang login (terverifikasi 13 Desember 2026: pencarian `q=cendana` dari browser tercatat dan muncul di `/tenant/search-history` serta lini masa `/tenant/activity`). Karena itu §6.4 "Simpan riwayat pencarian" naik ke `[x]`; §6.5 "Riwayat interaksi" tetap `[~]` karena favorit masih tidak dapat ditambahkan dari UI.
+
+> **Catatan 4.3**
+>
+> - Nama pemilik tampil di header detail ("Dikelola oleh ..."). Nomor telepon tidak pernah ditampilkan sebagai teks: kontak hanya tersedia lewat tombol WhatsApp bila pemilik mengaktifkan `showWhatsAppContact` dan nomor lolos normalisasi (detail di Catatan 7.1). Karena itu item kontak pemilik ditandai sebagian, sedangkan tombol menghubungi pemilik ditandai selesai.
+
+---
+
+# 7. CONTACT & COMMUNICATION
+
+## 7.1 Menghubungi Pemilik
+- [x] Tombol WhatsApp pemilik
+- [x] Format pesan WhatsApp otomatis
+- [x] Validasi nomor telepon
+- [x] Catat aktivitas kontak
+- [x] Pastikan nomor kontak hanya ditampilkan sesuai pengaturan pemilik
+
+> **Catatan 7.1**
+>
+> - Tombol muncul di panel ringkasan halaman detail kost (`/kost/[slug]`) hanya bila pemilik mengaktifkan `showWhatsAppContact` (default tampil, dapat diubah di profil pemilik) dan nomor lolos normalisasi `wa.me` (`src/lib/whatsapp.ts`). Pesan otomatis terisi nama kost dan kecamatan dari listing.
+> - Klik oleh tenant yang login tercatat sebagai `OwnerContactEvent` (`POST /api/tenant/contacts`), muncul di riwayat aktivitas tenant, dan memicu notifikasi ke pemilik. Pengunjung anonim tidak dicatat karena endpoint kontak khusus role TENANT.
+
+## 7.2 Notifikasi
+- [x] Sistem notifikasi pengguna
+- [x] Notifikasi perubahan status kost
+- [x] Notifikasi informasi akun
+- [~] Notifikasi aktivitas penting
+- [x] Tandai notifikasi sebagai dibaca
+- [x] Hapus notifikasi
+- [x] Badge jumlah notifikasi belum dibaca
+
+> **Catatan 7.2**
+>
+> - Notifikasi adalah in-app berbasis database (`Notification`, `NotificationPreference`). Service `src/modules/notifications/service.ts` membuat notifikasi kecuali pengguna menonaktifkan tipe tersebut; tidak ada baris preferensi berarti tetap aktif.
+> - Halaman daftar tersedia untuk ketiga role (`/tenant/notifications`, `/owner/notifications`, `/admin/notifications`) dengan tandai dibaca (per item dan semua), hapus per item, dan badge jumlah belum dibaca di sidebar dashboard. Semua mutasi dibatasi ke baris milik pengguna yang login.
+> - Producer yang sudah berjalan: status properti berubah memberi notifikasi ke tenant yang memfavoritkan properti tersebut; klik WhatsApp memberi notifikasi ke pemilik; password berubah memberi notifikasi akun melalui database hook akun Better Auth untuk endpoint `/change-password` dan `/reset-password`.
+> - Producer booking, pembayaran, invoice, dan laporan (TDD §12.1) belum dibuat karena modul-modul tersebut masih placeholder; ditambahkan saat modulnya dibangun.
 
 ---
 
@@ -197,76 +228,100 @@
 - [x] Validasi kepemilikan properti
 - [x] Validasi data sebelum publikasi
 
+## 5.6 Manajemen Kamar
+- [x] Tambah tipe kamar
+- [x] Edit tipe kamar
+- [x] Hapus tipe kamar
+- [x] Input harga kamar
+- [x] Input jumlah kamar
+- [x] Input fasilitas kamar
+- [x] Kelola status ketersediaan
+- [x] Kelola jumlah kamar tersedia
+- [x] Kelola jumlah kamar terisi
+
+> **Catatan 5.6 (13 Desember 2026)**
+>
+> - Halaman `/owner/rooms` menampilkan pemilih properti lalu tipe-tipe kamar (Room) properti terpilih, sesuai pemisahan TDD §483–498: Room = tipe kamar, RentalOption (durasi, harga, DP, aktif) melekat pada tipe, RoomUnit = unit fisik.
+> - Jumlah kamar dikelola sebagai jumlah unit: kode dibuat berurutan berpadding (`01`, `02`, ...); mengurangi jumlah hanya menghapus unit kosong dari urutan tertinggi dan ditolak bila unit terpilih punya riwayat booking/lease (`planUnitSync` di `src/modules/owner/lib/unit-sync.ts`, teruji unit). Status tiap unit (Aktif/Perawatan/Nonaktif) dikelola per baris; jumlah tersedia/terisi adalah turunan hitungan unit ACTIVE yang tidak/terhalang lease aktif atau booking pemblokir hari ini, memakai ringkasan yang sama dengan katalog publik.
+> - Fasilitas kamar memakai relasi baru `RoomFacility` (migration `room_facilities`, 13 Desember 2026) dan ditampilkan sebagai badge pada baris kamar di halaman detail publik, di samping fasilitas properti.
+> - Hapus kamar bersifat permanen dalam transaksi (opsi harga, fasilitas, unit, gambar, lalu kamar) dan ditolak bila kamar sudah punya booking/lease — mengikuti pola hapus properti.
+> - Terverifikasi end-to-end 13 Desember 2026 dengan Chromium (registrasi owner, buat properti + fasilitas + peraturan, publikasikan, tambah kamar 3 unit + 2 opsi harga, ubah jumlah unit 3→2, set unit 01 ke Perawatan, validasi DP > harga ditolak, detail publik menampilkan harga/fasilitas kamar/peraturan/ketersediaan, hapus kamar). Akun dan properti uji dihapus setelahnya. Bug padding kode unit yang ditemukan saat pengujian awal sudah diperbaiki dan ditutup unit test.
+
 ## 5.4 Manajemen Informasi Kost
-- [ ] Input nama kost
-- [ ] Input deskripsi
-- [ ] Input alamat
-- [ ] Input lokasi
-- [ ] Input harga
-- [ ] Pilih tipe kost
-- [ ] Pilih fasilitas
-- [ ] Input peraturan kost
+- [x] Input nama kost
+- [x] Input deskripsi
+- [x] Input alamat
+- [x] Input lokasi
+- [x] Input harga
+- [x] Pilih tipe kost
+- [x] Pilih fasilitas
+- [x] Input peraturan kost
 - [ ] Input informasi tambahan
-- [ ] Validasi seluruh field
+- [x] Validasi seluruh field
+
+> **Catatan 5.4**
+>
+> - Form properti owner sudah memiliki input nama, deskripsi, alamat, kecamatan (lokasi), dan tipe kost, lengkap dengan validasi skema inti di `src/modules/owner/schemas/owner.schema.ts` (`propertyCoreSchema`); field inilah yang diminta §5.3 sebelum publikasi.
+> - Harga diatur per tipe kamar di halaman Kamar (§5.6: RentalOption per durasi, harga, DP, status aktif), bukan sebagai field properti. Fasilitas properti dipilih lewat checkbox pada form properti dan disimpan sebagai `PropertyFacility`; peraturan kost dikelola sebagai baris judul+deskripsi+aktif (`PropertyRule`) pada form yang sama dan disimpan menggantikan set sebelumnya dalam transaksi.
+> - "Input informasi tambahan" tetap `[ ]` atas keputusan pemilik (13 Desember 2026): skema Property tidak punya field tambahan dan deskripsi sudah menampung informasi tambahan, jadi tidak dibuat kolom baru.
+> - "Validasi seluruh field" selesai untuk seluruh field yang ada: skema inti properti, keberadaan kecamatan/fasilitas aktif di server, baris peraturan, serta (di form kamar) nama, jumlah unit, fasilitas kamar, dan opsi harga termasuk aturan DP tidak melebihi harga.
 
 ## 5.5 Manajemen Foto
-- [ ] Upload foto kost
-- [ ] Preview foto sebelum upload
-- [ ] Hapus foto
-- [ ] Ganti foto
-- [ ] Pilih foto utama
-- [ ] Batasi ukuran file
-- [ ] Validasi format file
-- [ ] Optimasi ukuran gambar
-- [ ] Atur urutan foto
-- [ ] Proteksi file upload
+- [x] Upload foto kost
+- [x] Preview foto sebelum upload
+- [x] Hapus foto
+- [x] Ganti foto
+- [x] Pilih foto utama
+- [x] Batasi ukuran file
+- [x] Validasi format file
+- [x] Optimasi ukuran gambar
+- [x] Atur urutan foto
+- [x] Proteksi file upload
 
-## 5.6 Manajemen Kamar
-- [ ] Tambah tipe kamar
-- [ ] Edit tipe kamar
-- [ ] Hapus tipe kamar
-- [ ] Input harga kamar
-- [ ] Input jumlah kamar
-- [ ] Input fasilitas kamar
-- [ ] Kelola status ketersediaan
-- [ ] Kelola jumlah kamar tersedia
-- [ ] Kelola jumlah kamar terisi
+> **Catatan 5.5 (13 Desember 2026)**
+>
+> - Pengelola foto ada di halaman edit properti (`PropertyPhotoManager`): unggah banyak file dengan pratinjau lokal sebelum mengirim, ganti foto per kartu, hapus dengan modal konfirmasi, tombol Naik/Turun untuk urutan, dan "Jadikan utama" (urutan pertama = foto utama katalog/galeri). Maksimal 20 foto per properti.
+> - Penyimpanan mengikuti pola avatar: file hasil proses disimpan sebagai WebP di `storage/uploads/properties` dengan nama UUID acak dan disajikan lewat route handler `/uploads/properties/[file]` (nama file dibatasi UUID + ekstensi dikenal, cache immutable, `nosniff`), bukan di `public/` yang tidak melayani file baru pada `next start`. URL lama non-lokal (mis. ilustrasi demo) tidak pernah dihapus dari disk.
+> - Validasi upload di server sebelum proses apa pun: allowlist JPG/PNG/WebP berdasarkan magic bytes (bukan MIME dari klien, SVG ditolak), batas 5 MB per file, lalu optimasi dengan sharp (rotasi mengikuti EXIF, resize maks 1920px tanpa pembesaran, WebP kualitas 80). `sharp` kini dependensi langsung di `package.json`. Semua mutasi memakai sesi OWNER dan memeriksa kepemilikan properti/foto di server.
+> - Terverifikasi end-to-end 13 Desember 2026 dengan Chromium (unggah 2 foto termasuk gambar 2400px dengan pratinjau, jadikan foto kedua sebagai utama, ganti foto, hapus foto, dan foto tersimpan tampil di halaman detail publik) tanpa error konsol. Data dan berkas uji dihapus setelahnya.
 
 ## 5.7 Manajemen Penghuni
-- [ ] Daftar penghuni
-- [ ] Detail penghuni
-- [ ] Tambah data penghuni
-- [ ] Edit data penghuni
-- [ ] Hapus data penghuni
-- [ ] Hubungkan penghuni dengan kamar
-- [ ] Catat tanggal mulai sewa
-- [ ] Catat tanggal akhir sewa
-- [ ] Kelola status penghuni
+- [x] Daftar penghuni
+- [x] Detail penghuni
+- [x] Tambah data penghuni
+- [x] Edit data penghuni
+- [x] Hapus data penghuni
+- [x] Hubungkan penghuni dengan kamar
+- [x] Catat tanggal mulai sewa
+- [x] Catat tanggal akhir sewa
+- [x] Kelola status penghuni
+
+> **Catatan 5.7 (13 Desember 2026)**
+>
+> - Penghuni adalah akun pencari kost (TENANT) terdaftar sebagaimana PRD ("penghuni wajib memiliki akun"), dicatat pemilik sebagai Lease manual: pilih akun penghuni, lalu unit lewat pemilih berjenjang properti → tipe kamar → unit, dan tanggal mulai/akhir sewa (interval half-open `[mulai, akhir)`).
+> - Migration `lease_booking_optional` membuat `Lease.bookingId` nullable: lease manual tidak memiliki booking (modul booking dikerjakan di §16, dan lease dari booking tetap terhubung bookingId-nya). Karena itu lease manual tidak membawa snapshot harga; harga sewa tetap berada di RentalOption kamar.
+> - Validasi bentrok memakai logika interval yang sama dengan ketersediaan publik: unit harus berstatus Aktif dan tidak boleh ada lease ACTIVE atau booking pemblokir yang tumpang tindih pada unit dan periode yang sama — berlaku saat menambah, mengubah (tidak termasuk lease itu sendiri), dan mengaktifkan kembali sewa.
+> - Status sewa dikelola eksplisit: Aktif, Selesai (COMPLETED), Diakhiri (TERMINATED); menghapus data ditolak bila sudah ada tagihan pada lease tersebut (gunakan Akhiri/Selesai). Akun penghuni tidak pernah ikut terhapus. Mengubah data penghuni hanya mengizinkan penggantian unit/periode — akun penghuni adalah identitas lease dan tidak diganti lewat formulir.
+> - Terverifikasi end-to-end 13 Desember 2026 dengan Chromium (catat penghuni untuk unit 01, periode tumpang tindih pada unit yang sama ditolak, akhiri sewa mengembalikan ketersediaan publik menjadi Tersedia, hapus data lease) tanpa error konsol. Data uji dihapus setelahnya.
 
 ## 5.8 Manajemen Pengaturan
-- [ ] Pengaturan akun
-- [ ] Pengaturan keamanan
-- [ ] Ganti password
-- [ ] Pengaturan notifikasi
-- [ ] Pengaturan privasi
+- [x] Pengaturan akun
+- [x] Pengaturan keamanan
+- [x] Ganti password
+- [x] Pengaturan notifikasi
+- [x] Pengaturan privasi
+
+> **Catatan 5.8 (13 Desember 2026)**
+>
+> - Halaman `/owner/settings` menggantikan placeholder dan berisi empat kartu: Akun, Keamanan, Notifikasi, Privasi. Cakupannya sesuai keputusan pemilik (13 Desember 2026): pengaturan akun adalah ringkasan akun (nama, email, role, status, status verifikasi email, telepon, tanggal bergabung) dengan tombol ke halaman Profil untuk mengubah data — tidak ada ganti email atau hapus akun.
+> - Ganti password memakai `authClient.changePassword` (`src/lib/auth-client.ts`, `revokeOtherSessions: true`) lewat endpoint HTTP Better Auth: validasi klien untuk minimal 8/maksimal 128 karakter, konfirmasi, dan password baru berbeda; database hook autentikasi yang sudah ada mengirim notifikasi keamanan `account_password_changed` karena panggilan HTTP membawa path `/change-password`.
+> - Preferensi notifikasi disimpan per jenis di `NotificationPreference` (baris baru = aktif). Untuk owner saat ini hanya jenis yang benar-benar diterimanya yang dapat diubah ("Pencari menghubungi lewat WhatsApp"); notifikasi keamanan password selalu aktif dan tidak dapat dimatikan — penegaranya `isSettableNotificationType` di `src/modules/notifications/preferences.ts`, teruji unit. Jenis baru (booking/pembayaran) ditambahkan ke daftar ini saat modulnya dibangun (§16).
+> - Privasi adalah satu toggle `showWhatsAppContact` yang sama dengan form Profil (tanpa field baru): nomor tidak pernah ditampilkan sebagai teks, tombol WhatsApp hanya muncul bila toggle aktif dan nomor lolos normalisasi. Toggle di kedua tempat saling tersinkron lewat pembacaan ulang data.
+> - Terverifikasi end-to-end 13 Desember 2026 dengan Chromium (password saat ini salah ditolak, ganti password berhasil dan notifikasi keamanan muncul di pusat notifikasi owner, password baru dapat login 200 sedangkan password lama 401, toggle notifikasi kontak dan toggle privasi bertahan setelah reload dan tersinkron ke checkbox Profil). Akun uji dihapus setelahnya.
 
 ---
 
 # 6. TENANT DASHBOARD (PENCARI KOST)
-
-## 6.1 Dashboard Overview
-- [x] Halaman dashboard pencari kost
-- [~] Ringkasan aktivitas
-- [ ] Kost yang terakhir dilihat
-- [ ] Rekomendasi kost
-- [ ] Aktivitas terbaru
-
-## 6.2 Profil Pengguna
-- [ ] Halaman profil
-- [ ] Edit nama
-- [ ] Edit nomor telepon
-- [ ] Edit foto profil
-- [ ] Edit informasi akun
 
 ## 6.3 Favorit Kost
 - [ ] Tambahkan kost ke favorit
@@ -275,81 +330,36 @@
 - [ ] Sinkronisasi favorit dengan database
 - [ ] Validasi agar tidak ada favorit duplikat
 
+## 6.2 Profil Pengguna
+- [ ] Halaman profil
+- [ ] Edit nama
+- [ ] Edit nomor telepon
+- [ ] Edit foto profil
+- [ ] Edit informasi akun
+
+## 6.1 Dashboard Overview
+- [x] Halaman dashboard pencari kost
+- [~] Ringkasan aktivitas
+- [ ] Kost yang terakhir dilihat
+- [ ] Rekomendasi kost
+- [ ] Aktivitas terbaru
+
 ## 6.4 Riwayat Pencarian
-- [ ] Simpan riwayat pencarian
-- [ ] Tampilkan riwayat pencarian
-- [ ] Hapus riwayat pencarian
-- [ ] Buka kembali pencarian sebelumnya
+- [x] Simpan riwayat pencarian
+- [x] Tampilkan riwayat pencarian
+- [x] Hapus riwayat pencarian
+- [x] Buka kembali pencarian sebelumnya
 
 ## 6.5 Riwayat Aktivitas
-- [ ] Riwayat kost yang dilihat
-- [ ] Riwayat kontak pemilik
-- [ ] Riwayat interaksi dengan kost
+- [x] Riwayat kost yang dilihat
+- [x] Riwayat kontak pemilik
+- [~] Riwayat interaksi dengan kost
 
----
-
-# 7. CONTACT & COMMUNICATION
-
-## 7.1 Menghubungi Pemilik
-- [ ] Tombol WhatsApp pemilik
-- [ ] Format pesan WhatsApp otomatis
-- [ ] Validasi nomor telepon
-- [ ] Catat aktivitas kontak
-- [ ] Pastikan nomor kontak hanya ditampilkan sesuai pengaturan pemilik
-
-## 7.2 Notifikasi
-- [ ] Sistem notifikasi pengguna
-- [ ] Notifikasi perubahan status kost
-- [ ] Notifikasi informasi akun
-- [ ] Notifikasi aktivitas penting
-- [ ] Tandai notifikasi sebagai dibaca
-- [ ] Hapus notifikasi
-- [ ] Badge jumlah notifikasi belum dibaca
-
----
-
-# 8. ADMIN DASHBOARD
-
-## 8.1 Admin Overview
-- [x] Halaman dashboard admin
-- [~] Statistik jumlah pengguna
-- [x] Statistik jumlah pemilik
-- [x] Statistik jumlah pencari kost
-- [x] Statistik jumlah properti
-- [ ] Statistik properti aktif
-- [ ] Statistik properti nonaktif
-
-## 8.2 Manajemen Pengguna
-- [ ] Daftar seluruh pengguna
-- [ ] Detail pengguna
-- [ ] Filter berdasarkan role
-- [ ] Pencarian pengguna
-- [ ] Lihat status akun
-- [ ] Lihat tanggal registrasi
-- [ ] Lihat aktivitas pengguna
-
-## 8.3 Moderasi Properti
-- [ ] Daftar seluruh properti
-- [ ] Detail properti
-- [ ] Lihat foto properti
-- [ ] Lihat informasi properti
-- [ ] Sistem laporan properti
-- [ ] Daftar properti yang dilaporkan
-- [ ] Review laporan
-- [ ] Catat keputusan moderasi
-- [ ] Sistem penanganan pelanggaran
-
-## 8.4 Keamanan dan Batasan Admin
-- [ ] Admin tidak dapat mengubah informasi properti pemilik secara langsung
-- [ ] Admin tidak dapat mengubah harga kost
-- [ ] Admin tidak dapat mengubah foto kost
-- [ ] Admin tidak dapat mengubah data penghuni
-- [ ] Admin tidak dapat mengakses atau mengubah password pengguna
-- [ ] Semua tindakan admin tercatat dalam audit log
-- [ ] Setiap tindakan moderasi memiliki alasan
-- [ ] Pemilik mendapatkan informasi jika propertinya dikenai tindakan moderasi
-- [ ] Sediakan mekanisme keberatan atau banding bagi pemilik
-- [ ] Terapkan pembatasan akses berdasarkan prinsip least privilege
+> **Catatan 6.4–6.5**
+>
+> - Halaman riwayat pencarian (`/tenant/search-history`) sudah menampilkan daftar, menghapus per item dan semua, serta membuka kembali pencarian. Endpoint `POST /api/tenant/search-history` (khusus TENANT, rate-limited) menyimpan filter yang dikirim klien.
+> - Komponen `SearchHistoryTracker` (`src/components/tenant/search-history-tracker.tsx`) kini terpasang di halaman `/search` untuk tenant yang login. Terverifikasi 13 Desember 2026: pencarian `q=cendana` dari browser tercatat lewat `POST /api/tenant/search-history` (201) dan muncul di halaman riwayat serta lini masa aktivitas. Parameter `minPrice`, `boardingType`, `facilities`, `availability`, `sort`, dan `page` yang dibangun `reopenHref` kini juga dibaca halaman publik `/search` (implementasi §4, 13 Desember 2026).
+> - Halaman aktivitas (`/tenant/activity`) menampilkan lini masa gabungan view, favorit, pencarian, dan kontak dari database. View tercatat lewat tracker halaman detail, kontak lewat tombol WhatsApp untuk tenant login, dan pencarian lewat tracker di atas. Favorit masih tidak dapat ditambahkan dari UI karena `FavoriteButton` belum dipasang di halaman detail dan halaman `/tenant/favorites` masih placeholder. Karena itu riwayat interaksi tetap ditandai sebagian.
 
 ---
 
@@ -374,6 +384,51 @@
 - [ ] Status laporan: Rejected
 - [ ] Catatan keputusan admin
 - [ ] Notifikasi hasil laporan
+
+---
+
+# 8. ADMIN DASHBOARD
+
+## 8.3 Moderasi Properti
+- [ ] Daftar seluruh properti
+- [ ] Detail properti
+- [ ] Lihat foto properti
+- [ ] Lihat informasi properti
+- [ ] Sistem laporan properti
+- [ ] Daftar properti yang dilaporkan
+- [ ] Review laporan
+- [ ] Catat keputusan moderasi
+- [ ] Sistem penanganan pelanggaran
+
+## 8.1 Admin Overview
+- [x] Halaman dashboard admin
+- [~] Statistik jumlah pengguna
+- [x] Statistik jumlah pemilik
+- [x] Statistik jumlah pencari kost
+- [x] Statistik jumlah properti
+- [ ] Statistik properti aktif
+- [ ] Statistik properti nonaktif
+
+## 8.2 Manajemen Pengguna
+- [ ] Daftar seluruh pengguna
+- [ ] Detail pengguna
+- [ ] Filter berdasarkan role
+- [ ] Pencarian pengguna
+- [ ] Lihat status akun
+- [ ] Lihat tanggal registrasi
+- [ ] Lihat aktivitas pengguna
+
+## 8.4 Keamanan dan Batasan Admin
+- [ ] Admin tidak dapat mengubah informasi properti pemilik secara langsung
+- [ ] Admin tidak dapat mengubah harga kost
+- [ ] Admin tidak dapat mengubah foto kost
+- [ ] Admin tidak dapat mengubah data penghuni
+- [ ] Admin tidak dapat mengakses atau mengubah password pengguna
+- [ ] Semua tindakan admin tercatat dalam audit log
+- [ ] Setiap tindakan moderasi memiliki alasan
+- [ ] Pemilik mendapatkan informasi jika propertinya dikenai tindakan moderasi
+- [ ] Sediakan mekanisme keberatan atau banding bagi pemilik
+- [ ] Terapkan pembatasan akses berdasarkan prinsip least privilege
 
 ---
 
@@ -471,8 +526,8 @@
 - [x] Secure session cookie
 - [x] Password tidak pernah disimpan dalam plaintext
 - [x] Secret tidak dimasukkan ke source code
-- [ ] Proteksi upload file
-- [ ] Validasi MIME type dan ukuran file
+- [~] Proteksi upload file
+- [~] Validasi MIME type dan ukuran file
 - [~] Pembatasan akses data berdasarkan kepemilikan
 - [x] Audit dependency vulnerability
 - [~] Audit permission setiap role
@@ -481,20 +536,20 @@
 > **Catatan Section 12**
 >
 > - **Audit autentikasi (selesai):** seluruh alur registrasi, login, logout, lupa/reset password, verifikasi email, dan manajemen sesi ditinjau. Password di-hash dengan scrypt (`node:crypto`) bawaan Better Auth; reset memakai token sekali pakai 1 jam dan mencabut semua sesi; cookie `HttpOnly`/`SameSite=Lax`/`Secure` di HTTPS; `getSession()` membaca database (cookie cache dimatikan) sehingga sesi yang dicabut atau akun non-`ACTIVE` langsung ditolak. Rate limit berlapis: endpoint HTTP Better Auth dan Server Action. Sisa risiko yang tercatat: penyimpanan rate limit masih in-memory per proses, verifikasi email belum diwajibkan, dan belum ada deteksi pencurian token/device binding.
-> - **Audit authorization (selesai):** setiap area dashboard dilindungi `requireRole` di layout (owner/tenant/admin) dan diperiksa ulang di halaman dashboard; `proxy.ts` hanya cek optimistik keberadaan cookie. Belum ada route API kustom, sehingga `requireApiRole` belum punya pemakai. Helper kepemilikan (`assertPropertyOwnership`, `assertBookingAccess`, `assertPaymentVerifier`) kini diuji di `tests/unit/ownership.test.ts`.
+> - **Audit authorization (selesai):** setiap area dashboard dilindungi `requireRole` di layout (owner/tenant/admin) dan diperiksa ulang di halaman dashboard; `proxy.ts` hanya cek optimistik keberadaan cookie. Route API kustom tenant (`/api/tenant/contacts`, `/api/tenant/search-history`) memakai `requireApiRole(ROLES.TENANT)`; route publik yang tersisa memang publik by design. Helper kepemilikan (`assertPropertyOwnership`, `assertBookingAccess`, `assertPaymentVerifier`) kini diuji di `tests/unit/ownership.test.ts`, dan `assertPropertyOwnership` sudah dipakai Server Action properti owner.
 > - **Audit middleware (selesai):** `src/proxy.ts` tidak menjadi security boundary. Matcher mengecualikan `/api/auth` dan aset statis; pengguna tanpa cookie di area terproteksi diarahkan ke `/login?redirectTo=...`. Pencocokan prefix dipindah ke `matchProtectedRoute` dan diuji agar `/ownerish` tidak dianggap area owner.
-> - **Validasi input (sebagian):** input autentikasi divalidasi Zod di server. Parameter pencarian publik kini dinormalisasi lewat `src/lib/search-params.ts` (trim, kata kunci maksimal 100 karakter, district wajib slug) sebelum menyentuh Prisma; nilai tidak valid menghapus filter, bukan membuat query mahal. Form properti, kamar, booking, dan pembayaran belum ada sehingga validasinya belum dapat dinilai.
+> - **Validasi input (sebagian):** input autentikasi divalidasi Zod di server. Parameter pencarian publik kini dinormalisasi lewat `src/lib/search-params.ts` (trim, kata kunci maksimal 100 karakter, district wajib slug) sebelum menyentuh Prisma; nilai tidak valid menghapus filter, bukan membuat query mahal. Form properti owner sudah ada dan divalidasi `propertyCoreSchema` di server; form kamar, booking, dan pembayaran belum ada sehingga validasinya belum dapat dinilai.
 > - **SQL Injection:** seluruh akses data memakai Prisma Client; tidak ada `$queryRaw`, `$executeRaw`, atau string SQL yang dirakit manual.
 > - **XSS:** React meng-escape seluruh output. Satu-satunya `dangerouslySetInnerHTML` adalah JSON-LD: halaman detail meng-escape `<` menjadi `\u003c`, JSON-LD landing hanya memakai konstanta. Tidak ada HTML dari pengguna yang dirender mentah.
 > - **CSRF:** Server Actions Next.js memeriksa origin, dan Better Auth memvalidasi origin untuk endpoint `/api/auth/*`. Tidak ada endpoint mutasi kustom berbasis cookie di luar mekanisme tersebut.
-> - **IDOR dan kepemilikan data (sebagian):** helper kepemilikan tersedia dan lulus unit test (tenant/owner/penyedia pembayaran, termasuk penolakan pihak ketiga). Penerapan menyeluruh menunggu route properti, booking, dan pembayaran dibuat; TDD §14.2 tetap mensyaratkan integration test saat route tersebut ada.
-> - **Rate limiting (sebagian):** login, registrasi, reset password, lupa password, dan kirim ulang verifikasi dibatasi pada endpoint HTTP maupun Server Action. Endpoint sensitif lain belum ada. Penyimpanan in-memory; deployment multi-instance perlu Redis/DB bersama dan reverse proxy harus menimpa `X-Forwarded-For`.
+> - **IDOR dan kepemilikan data (sebagian):** helper kepemilikan tersedia dan lulus unit test (tenant/owner/penyedia pembayaran, termasuk penolakan pihak ketiga). `assertPropertyOwnership` sudah diterapkan di seluruh aksi mutasi properti owner; penerapan untuk booking dan pembayaran menunggu modulnya dibuat. TDD §14.2 tetap mensyaratkan integration test saat route tersebut ada.
+> - **Rate limiting (sebagian):** login, registrasi, reset password, lupa password, dan kirim ulang verifikasi dibatasi pada endpoint HTTP maupun Server Action. Endpoint tenant `POST /api/tenant/contacts`, `POST /api/tenant/search-history`, dan `POST /api/properties/[slug]/view` juga dibatasi per pengguna/IP. Penyimpanan in-memory; deployment multi-instance perlu Redis/DB bersama dan reverse proxy harus menimpa `X-Forwarded-For`.
 > - **Cookie sesi:** `HttpOnly`, `SameSite=Lax`, `Secure` saat base URL HTTPS, masa berlaku 7 hari, refresh harian, dan cookie cache tidak dipakai untuk keputusan otorisasi.
 > - **Password:** tidak pernah disimpan plaintext; hash scrypt (bukan Argon2id) sesuai default Better Auth.
 > - **Secret:** `.env` di-gitignore dan tidak ter-track; `.env.example` hanya berisi placeholder; seluruh variabel server divalidasi Zod di `src/lib/env.ts`.
-> - **Upload file (belum):** fitur unggah foto kost, bukti transfer, dan lampiran laporan belum dibangun. Persyaratan yang harus dipenuhi saat fitur dibuat: allowlist MIME + verifikasi signature file, batas ukuran dari konfigurasi, object key acak, penyimpanan privat (bukan `public/`), dan URL bertanda tangan.
+> - **Upload file (sebagian):** upload avatar pemilik sudah terproteksi ketat — allowlist JPG/PNG/WebP, verifikasi magic bytes (bukan hanya MIME dari klien), batas 2 MB, nama file acak, tolak SVG, dan penyimpanan privat di `storage/uploads/avatars` (bukan `public/`) yang disajikan lewat `/uploads/avatars/[file]`. Fitur unggah foto kost, bukti transfer, dan lampiran laporan belum dibangun; syarat yang sama (allowlist MIME + signature, batas ukuran, object key acak, storage privat, URL bertanda tangan) wajib dipenuhi saat fitur tersebut dibuat.
 > - **Audit dependency (selesai):** `cross-spawn` dipaksa ke 7.1.2 dan `effect` ke 3.22.6 melalui `overrides` di `package.json`; `npm audit --omit=dev` kini 0 vulnerability (sebelumnya 1 critical + 3 high). `npm audit` penuh menyisakan 7 moderate di tooling lint (`@typescript-eslint` → `minimatch`) yang tidak masuk runtime produksi.
-> - **Audit permission role (sebagian):** matriks route-ke-role diuji di `tests/unit/permissions.test.ts` dan setiap layout dashboard memakai `requireRole`. Permission untuk mutasi (properti, kamar, booking, pembayaran) belum dapat diuji karena fitur belum ada.
+> - **Audit permission role (sebagian):** matriks route-ke-role diuji di `tests/unit/permissions.test.ts` dan setiap layout dashboard memakai `requireRole`. Permission mutasi properti sudah diterapkan lewat `assertPropertyOwnership` di Server Action owner; permission untuk kamar, booking, dan pembayaran belum dapat diuji karena fitur tersebut belum ada.
 > - **Error produksi:** `error.tsx`/`global-error.tsx` hanya menampilkan pesan umum dan `digest`; error database mentah tidak pernah dikirim ke browser.
 > - **Security headers:** ditambahkan lewat `next.config.ts` + `src/lib/security-headers.ts` — CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, dan HSTS pada build production. CSP dikirim statis (tanpa nonce) karena aplikasi memakai Cache Components/PPR; `'unsafe-inline'` hanya untuk script bootstrap Next.js, sedangkan `object-src`, `base-uri`, `form-action`, dan `frame-ancestors` dikunci.
 
@@ -506,7 +561,7 @@
 - [~] Test fungsi validasi
 - [~] Test business logic
 - [x] Test helper functions
-- [ ] Test authorization logic
+- [x] Test authorization logic
 
 ## 13.2 Integration Testing
 - [ ] Test registrasi
@@ -530,16 +585,6 @@
 - [ ] Test alur pemilik mengelola kamar
 - [ ] Test alur admin memproses laporan
 - [ ] Test responsive pada perangkat mobile
-
-## 13.4 Code Quality
-- [x] Tidak ada TypeScript error
-- [x] Tidak ada ESLint error
-- [x] Tidak ada broken import
-- [~] Tidak ada unused component
-- [~] Tidak ada dead code
-- [~] Tidak ada duplikasi logic yang tidak diperlukan
-- [x] Build production berhasil
-- [~] Tidak ada console error yang tidak ditangani
 
 ---
 
@@ -570,6 +615,37 @@
 
 ---
 
+# 1. PROJECT FOUNDATION
+
+## 1.1 Project Setup
+- [x] Inisialisasi project Next.js
+- [x] Konfigurasi TypeScript
+- [x] Konfigurasi Tailwind CSS
+- [x] Setup Prisma ORM
+- [x] Konfigurasi koneksi MySQL
+- [x] Rapikan struktur folder project
+- [x] Buat standar penamaan file dan komponen
+- [x] Buat standar penulisan kode
+- [x] Buat konfigurasi environment variables
+- [x] Buat konfigurasi global error handling
+- [ ] Buat konfigurasi logging
+- [x] Pastikan seluruh dependency yang digunakan terdokumentasi
+
+## 1.2 Database
+- [x] Setup database MySQL
+- [x] Setup Prisma Client
+- [x] Audit seluruh database schema
+- [x] Pastikan seluruh relasi antar-model benar
+- [x] Pastikan seluruh field memiliki tipe data yang sesuai
+- [x] Tambahkan index pada kolom yang sering digunakan untuk pencarian
+- [x] Tambahkan unique constraint yang diperlukan
+- [x] Buat database seed
+- [x] Buat data dummy untuk development
+- [x] Dokumentasikan struktur database
+- [x] Uji migration dari database kosong
+
+---
+
 # 15. DEPLOYMENT & PRODUCTION
 
 ## 15.1 Preparation
@@ -583,6 +659,46 @@
 - [ ] Konfigurasi backup database
 - [ ] Konfigurasi error monitoring
 - [ ] Konfigurasi logging production
+
+---
+
+# 17. MVP RELEASE CHECKLIST
+
+Checklist ini menjadi syarat sebelum KostKU dianggap siap diluncurkan.
+
+## Functional Requirements
+- [x] Pengguna dapat registrasi dan login
+- [x] Pengguna dapat mencari kost
+- [x] Pengguna dapat melihat detail kost
+- [x] Pemilik dapat membuat properti kost
+- [x] Pemilik dapat mengedit properti sendiri
+- [x] Pemilik dapat menghapus atau menonaktifkan properti sendiri
+- [x] Pemilik dapat mengelola foto kost
+- [x] Pemilik dapat mengelola informasi kamar
+- [ ] Pencari kost dapat menyimpan kost favorit
+- [x] Pencari kost dapat menghubungi pemilik
+- [ ] Pengguna dapat melaporkan properti
+- [ ] Admin dapat memproses laporan tanpa mengubah data pemilik secara langsung
+
+## Technical Requirements
+- [x] Database stabil
+- [x] Authorization berjalan dengan benar
+- [~] Tidak ada akses data antar pengguna yang tidak sah
+- [!] Tidak ada critical security vulnerability
+- [x] Tidak ada TypeScript error
+- [x] Production build berhasil
+- [ ] Semua fitur utama sudah diuji
+- [ ] Backup database tersedia
+
+## UI/UX Requirements
+- [ ] Semua halaman utama selesai
+- [~] Semua tombol utama berfungsi
+- [ ] Tidak ada halaman placeholder untuk fitur MVP
+- [x] Loading state tersedia
+- [x] Empty state tersedia
+- [x] Error state tersedia
+- [~] Responsive di mobile
+- [~] Responsive di desktop
 
 ## 15.2 Deployment
 - [x] Build production berhasil
@@ -637,46 +753,6 @@ Fitur berikut tidak perlu dipaksakan masuk ke versi pertama.
 
 ---
 
-# 17. MVP RELEASE CHECKLIST
-
-Checklist ini menjadi syarat sebelum KostKU dianggap siap diluncurkan.
-
-## Functional Requirements
-- [x] Pengguna dapat registrasi dan login
-- [~] Pengguna dapat mencari kost
-- [x] Pengguna dapat melihat detail kost
-- [ ] Pemilik dapat membuat properti kost
-- [ ] Pemilik dapat mengedit properti sendiri
-- [ ] Pemilik dapat menghapus atau menonaktifkan properti sendiri
-- [ ] Pemilik dapat mengelola foto kost
-- [ ] Pemilik dapat mengelola informasi kamar
-- [ ] Pencari kost dapat menyimpan kost favorit
-- [ ] Pencari kost dapat menghubungi pemilik
-- [ ] Pengguna dapat melaporkan properti
-- [ ] Admin dapat memproses laporan tanpa mengubah data pemilik secara langsung
-
-## Technical Requirements
-- [x] Database stabil
-- [x] Authorization berjalan dengan benar
-- [~] Tidak ada akses data antar pengguna yang tidak sah
-- [!] Tidak ada critical security vulnerability
-- [x] Tidak ada TypeScript error
-- [x] Production build berhasil
-- [ ] Semua fitur utama sudah diuji
-- [ ] Backup database tersedia
-
-## UI/UX Requirements
-- [ ] Semua halaman utama selesai
-- [~] Semua tombol utama berfungsi
-- [ ] Tidak ada halaman placeholder untuk fitur MVP
-- [x] Loading state tersedia
-- [x] Empty state tersedia
-- [x] Error state tersedia
-- [~] Responsive di mobile
-- [~] Responsive di desktop
-
----
-
 # DEVELOPMENT NOTES
 
 ## Aturan Pengerjaan
@@ -707,34 +783,34 @@ Gunakan penanda berikut:
 
 ## Hasil Verifikasi Terakhir
 
-**Tanggal:** 2 Desember 2026 (verifikasi fitur); 10 Desember 2026 (audit dan perbaikan Section 12).
+**Tanggal:** 2 Desember 2026 (verifikasi fitur); 10 Desember 2026 (audit dan perbaikan Section 12); 13 Desember 2026 (audit kesesuaian checklist vs web: koreksi penanda status, resolusi konflik merge, verifikasi ulang rute publik dan perintah otomatis).
 
-**Lingkungan:** Windows, MySQL/MariaDB (XAMPP). Alur autentikasi diuji dengan `npm run dev`; build production diuji dengan `npm run build` lalu `npm run start` pada `http://localhost:3000`.
+**Lingkungan:** Windows, MySQL/MariaDB (XAMPP), Node v25.7.0. Alur autentikasi diuji dengan `npm run dev`; build production diuji dengan `npm run build` lalu `npm run start` pada `http://localhost:3000` (10 Desember). Pada 13 Desember smoke test dilakukan lewat `npm run dev` karena `npm run build` sedang gagal (lihat tabel di bawah).
 
 ### Ringkasan status
 
 | Status | Jumlah |
 | --- | ---: |
-| `[x]` Selesai dan diuji | 168 |
-| `[~]` Sebagian | 43 |
+| `[x]` Selesai dan diuji | 272 |
+| `[~]` Sebagian | 41 |
 | `[!]` Terhambat | 1 |
-| `[ ]` Belum | 247 |
+| `[ ]` Belum | 145 |
 | **Total** | **459** |
 
 ### Perintah otomatis
 
 | Perintah | Hasil |
 | --- | --- |
-| `npm run typecheck` | Lulus, 0 error |
+| `npm run typecheck` | Lulus, 0 error (13 Desember 2026, setelah perbaikan §13.4) |
 | `npm run lint` | Lulus, 0 error (4 warning pada skrip tooling `.github`) |
-| `npm test` | 9 file, 66 test lulus |
-| `npm run build` | Berhasil, 42/42 halaman statis dihasilkan |
-| `npm run start` (smoke test) | 17 rute publik 200; 3 dashboard terproteksi 307 ke `/login` |
+| `npm test` | 17 file, 118 test lulus (13 Desember 2026, termasuk test §4, §5.6, §5.5/§5.7, dan §5.8) |
+| `npm run build` | Berhasil (13 Desember 2026, setelah perbaikan §13.4; 10 Desember: 42/42 halaman statis) |
+| `npm run start` (smoke test 13 Desember) | Rute publik dan halaman auth 200; `/register/data` 404 (alur dihapus); konsol browser bersih di halaman yang diuji |
 | `npx prisma validate` | Schema valid |
-| `npx prisma migrate status` | Database up to date |
-| `npm run db:seed:demo` | Berhasil, 4 properti demo dipublikasikan |
-| `npm audit --omit=dev` | 0 vulnerability (setelah override `cross-spawn` 7.1.2 dan `effect` 3.22.6) |
-| `npm audit` (termasuk dev) | 7 moderate pada tooling lint (`@typescript-eslint`/`minimatch`); tanpa high/critical |
+| `npx prisma migrate status` | Database up to date (6 migrations, termasuk `room_facilities` dan `lease_booking_optional`) |
+| `npm run db:seed:demo` | Berhasil 10 Desember, 4 properti demo dipublikasikan (tidak dijalankan ulang 13 Desember) |
+| `npm audit --omit=dev` | 0 vulnerability (setelah override `cross-spawn` 7.1.2 dan `effect` 3.22.6; diverifikasi ulang 13 Desember 2026) |
+| `npm audit` (termasuk dev) | 7 moderate pada tooling lint (`@typescript-eslint`/`minimatch`); tanpa high/critical (10 Desember) |
 
 ### Alur yang diuji manual
 
@@ -747,10 +823,35 @@ Gunakan penanda berikut:
 - Rate limit endpoint HTTP sign-in masih aktif di production build: lima percobaan gagal mengembalikan 401, percobaan keenam 429.
 - TENANT tidak dapat membuka `/owner/dashboard` (307).
 - OWNER tidak dapat membuka `/admin/dashboard` (307 → `/owner/dashboard`).
-- Slug kost yang tidak dikenal (`/kost/example`) menampilkan UI not-found dan diberi `noindex` (soft 404; status HTTP 200 di bawah Cache Components).
+- Slug kost yang tidak dikenal (`/kost/example`): pada verifikasi awal Desember menampilkan UI not-found dengan `noindex` (soft 404, HTTP 200). Pada 13 Desember 2026 perilaku ini sudah berubah menjadi **404 hard** karena `generateMetadata` memanggil `notFound()` — lihat Verifikasi 13 Desember 2026.
 - Migration diterapkan pada database kosong: 1 migration, 34 tabel, berhasil.
 - Password tersimpan sebagai hash (161 karakter), bukan plaintext.
 - Akun uji yang dibuat selama verifikasi sudah dihapus.
+
+### Verifikasi 13 Desember 2026 (audit checklist vs web)
+
+**Yang dijalankan ulang:** `npm run dev` (Next.js 16.4.6 Turbopack) dengan MySQL lokal aktif, lalu seluruh rute publik dicek lewat HTTP; `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npx prisma validate`, `npx prisma migrate status`, dan `npm audit --omit=dev` dijalankan ulang.
+
+**Hasil rute (dev server):**
+
+- 200: `/`, `/search`, `/search?q=cendana`, `/search?district=padang-utara`, `/kost/kost-putri-cendana`, `/tentang`, `/cara-kerja`, `/faq`, `/kontak`, `/kebijakan-privasi`, `/syarat-ketentuan`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/sitemap.xml`, `/robots.txt`.
+- Pencarian `q=cendana` menemukan kost Cendana; kata kunci yang tidak ada hasil menampilkan empty state.
+- Halaman detail memuat tombol WhatsApp pemilik (`wa.me`) bila nomor lolos normalisasi; tidak ada tombol favorit, laporkan, atau rekomendasi kost serupa di detail.
+- 307 ke `/login?redirectTo=...` tanpa sesi: `/owner/dashboard`, `/tenant/dashboard`, `/admin/dashboard`, `/tenant/notifications`, `/owner/notifications`, `/admin/notifications`, `/tenant/profile`, `/tenant/favorites`, `/tenant/search-history`, `/tenant/activity`.
+- `/kost/tidak-ada-xyz` → **404 hard** (bukan soft 404 seperti pada verifikasi awal Desember).
+
+**Hasil perintah otomatis:** `npm test` 17 file / 118 test lulus (87 pada audit pagi, +9 test §4, +12 test §5.6/§13.4, +8 test §5.5/§5.7, +2 test §5.8); `npm run lint` 0 error (4 warning lama); `npx prisma validate` valid; `npx prisma migrate status` up to date (6 migrations, termasuk `room_facilities` dan `lease_booking_optional`); `npm audit --omit=dev` 0 vulnerability. Audit pagi hari mencatat `typecheck` gagal 15 error dan `build` gagal; keduanya **diperbaiki pada hari yang sama** lewat pekerjaan §13.4 (perbaikan `propertyCardSelect`, penghapusan alur registrasi dua-langkah yang tak terhubung, dedup aman, `instant = false` pada dua halaman tenant) — `typecheck` kini 0 error, `build` berhasil, dan item terkait di §13.4, §15.2, dan §17 kembali `[x]`. Audit pagi hari hanya mengoreksi penanda checklist; implementasi §4 pada hari yang sama mengubah kode pencarian/detail (lihat Catatan 4.1–4.3).
+
+**Penanda yang dikoreksi pada 13 Desember 2026** (alasan di Catatan 5.4, 6.4–6.5, 13.4, dan catatan §2.2/§12):
+
+- §2.2 "Proteksi API berdasarkan role" `[ ]` → `[~]`; §4.3 "Informasi kontak pemilik" `[ ]` → `[~]`, "Tombol menghubungi pemilik" `[ ]` → `[x]`; §5.4 lima field inti form properti `[ ]` → `[x]`; §6.4 "Simpan riwayat pencarian" `[ ]` → `[~]` dan tiga item lain `[ ]` → `[x]`; §6.5 "Riwayat kost yang dilihat" dan "Riwayat kontak pemilik" `[ ]` → `[x]`, "Riwayat interaksi" `[ ]` → `[~]`; §12 dua item upload `[ ]` → `[~]`; §13.1 "Test authorization logic" `[ ]` → `[x]`; §13.4/§15.2/§17 item TypeScript error, broken import, dan build production `[x]` → `[ ]`; §17 item properti owner dan menghubungi pemilik `[ ]` → `[x]`.
+- Penandaan `[x]` pada §6.4/§6.5 didasarkan pada kelengkapan kode halaman, query, action, dan endpoint. Uji dengan sesi login **tidak** dilakukan ulang pada 13 Desember 2026 (hanya terverifikasi anonim 307), dan tracker riwayat pencarian dari UI memang belum terpasang — lihat Catatan 6.4–6.5.
+- Konflik merge `HEAD` vs `update_ui` di bagian akhir file ini diselesaikan dengan menggabungkan blok Verifikasi Owner Dashboard dan Verifikasi Security; angka ringkasan status di atas dihitung ulang dari seluruh baris tugas checklist.
+- Implementasi §4 (13 Desember 2026, lihat Catatan 4.1–4.3): seluruh item §4.1–4.3 ditandai selesai kecuali "Informasi pemilik" dan "Informasi kontak pemilik" yang tetap `[~]`; §6.4 "Simpan riwayat pencarian" naik ke `[x]` setelah tracker terpasang dan terverifikasi dengan sesi tenant; §17 "Pengguna dapat mencari kost" naik ke `[x]`. Filter harga/tipe/fasilitas/ketersediaan, sorting harga, dan pagination terverifikasi lewat `npm run dev` + Chromium (375px dan 1280px: tanpa overflow horizontal, tanpa error konsol). Semantik yang dipilih: harga = ada opsi sewa aktif dalam rentang; fasilitas = semua terpilih wajib ada; ketersediaan tanpa unit tercatat berlabel "Ketersediaan belum dicatat" dan tersaring keluar dari filter tersedia.
+- Implementasi §5.8 (13 Desember 2026, lihat Catatan 5.8): seluruh item pengaturan owner selesai — ringkasan akun + tautan profil, ganti password dengan notifikasi keamanan, preferensi notifikasi per jenis (keamanan selalu aktif), dan toggle privasi WhatsApp yang tersinkron dengan Profil. Terverifikasi end-to-end dengan Chromium (password lama ditolak saat login, password baru diterima, toggle bertahan setelah reload) tanpa error konsol selain respons 400 yang memang diharapkan dari percobaan password salah.
+- Implementasi §5.5 dan §5.7 (13 Desember 2026, lihat Catatan 5.5 dan 5.7): seluruh item §5.5 (unggah+pratinjau, ganti, hapus, foto utama, urutan, batas 5MB, validasi format, optimasi WebP via sharp, proteksi upload) dan §5.7 (daftar/detail/tambah/ubah/hapus penghuni, hubungkan unit, tanggal mulai/akhir, status sewa) selesai dan terverifikasi end-to-end dengan Chromium tanpa error konsol; §17 "Pemilik dapat mengelola foto kost" naik ke `[x]`.
+- Pengerjaan §13.4 (13 Desember 2026, lihat Catatan 13.4): item TypeScript error, broken import, build production, duplikasi logic, dan console error ditandai selesai; item unused component dan dead code tetap `[~]` karena komponen/query untuk Tahap 3 sengaja dipertahankan. Item terkait di §15.2 dan §17 (Technical Requirements) ikut ditandai selesai.
+- Implementasi §5.6 dan sisa §5.4 (13 Desember 2026, lihat Catatan 5.6 dan 5.4): seluruh item §5.6 selesai; pada §5.4 item harga (via kamar), pilih fasilitas, peraturan kost, dan validasi seluruh field selesai, sedangkan "informasi tambahan" tetap `[ ]` atas keputusan pemilik. §17 "Pemilik dapat mengelola informasi kamar" naik ke `[x]`. Terverifikasi end-to-end dengan Chromium sebagai owner (buat properti + fasilitas + peraturan, publikasikan, tambah kamar 3 unit dengan 2 opsi harga dan fasilitas kamar, ubah jumlah unit, set status unit, validasi DP, tampil di detail publik, hapus kamar) tanpa error konsol; data uji dihapus setelahnya.
 
 ### Verifikasi Authentication (Section 2.1)
 
@@ -794,7 +895,7 @@ Gunakan penanda berikut:
 - Metadata canonical, Open Graph, Twitter card, dan gambar OG `/og/kostku-og.png` tersedia. Detail kost memakai metadata dinamis dan gambar OG properti jika bukan SVG.
 - `sitemap.xml` memuat rute statis dan URL properti yang dipublikasikan; `robots.txt` memblokir area privat.
 - Galeri detail menampilkan seluruh foto (2 foto pada data demo), fasilitas diurutkan, dan harga/DP tiap durasi tampil.
-- Detail kost memeriksa slug sebelum merender shell. Slug tidak dikenal menampilkan UI not-found dengan `noindex`; karena Cache Components, status HTTP tetap 200 (soft 404). Hard 404 memerlukan pemeriksaan slug di Proxy.
+- Detail kost memeriksa slug sebelum merender shell. Pada verifikasi awal Desember slug tidak dikenal menampilkan UI not-found dengan `noindex` dan status HTTP tetap 200 (soft 404) karena Cache Components. Pada 13 Desember 2026 perilaku ini sudah berubah: `generateMetadata` memanggil `notFound()` sehingga slug tidak dikenal merespons **404 hard** — lihat Verifikasi 13 Desember 2026.
 - `npm run db:seed:demo` membuat 4 properti demo; data ini hanya untuk development dan tidak dijalankan oleh `prisma db seed` biasa.
 
 **Catatan Section 3:**
@@ -804,7 +905,6 @@ Gunakan penanda berikut:
 - Halaman informasi sengaja tidak mengklaim booking, pembayaran, chat langsung, atau pengelolaan properti yang belum tersedia.
 - Data demo memakai ilustrasi SVG di `public/demo`; gambar SVG ditandai `unoptimized` pada `next/image`.
 
-<<<<<<< HEAD
 ### Verifikasi Owner Dashboard (Section 5.1–5.3)
 
 **Rute yang merespons 200 dengan sesi OWNER:**
@@ -835,8 +935,8 @@ Gunakan penanda berikut:
 - Penghapusan properti sengaja ditolak jika sudah ada booking, sewa, ulasan, atau laporan; gunakan Nonaktifkan agar riwayat tetap utuh.
 - Foto profil disimpan di `storage/uploads/avatars` (di luar `public/`) dan disajikan oleh route handler. `next start` tidak menyajikan file yang baru dibuat di `public/` setelah build, sehingga penyimpanan di `public/` sempat menghasilkan 404. Untuk production, pindahkan ke object storage.
 - `PropertyView` mencatat satu baris per kunjungan; deduplikasi per sesi browser dilakukan di client (`sessionStorage`), bukan di server.
-- Halaman publik memakai Cache Components/PPR, sehingga slug yang dihapus atau tidak dikenal merespons HTTP 200 dengan UI not-found + `noindex` (soft 404).
-=======
+- Slug yang dihapus atau tidak dikenal kini merespons **404 hard**: `generateMetadata` pada `src/app/(public)/kost/[slug]/page.tsx` memanggil `notFound()` sebelum shell terkirim (terverifikasi ulang 13 Desember 2026). Catatan soft-404 pada verifikasi awal Desember sudah tidak berlaku.
+
 ### Verifikasi Security (Section 12)
 
 **Tanggal:** 10 Desember 2026
@@ -863,26 +963,21 @@ Gunakan penanda berikut:
 
 **Catatan Section 12:**
 
-- Dua item upload tetap `[ ]`: belum ada fitur unggah file, sehingga proteksi upload dan validasi MIME/ukuran belum dapat diimplementasikan atau diuji. Persyaratannya dicatat pada Catatan Section 12.
+- Dua item upload kini ditandai `[~]`: proteksi upload dan validasi MIME/ukuran sudah diterapkan pada upload avatar pemilik (allowlist + magic bytes + batas 2 MB + storage privat). Fitur unggah foto kost, bukti transfer, dan lampiran laporan belum dibangun; persyaratannya dicatat pada Catatan Section 12.
 - Rate limit masih in-memory per proses; deployment multi-instance memerlukan Redis/DB bersama.
 - CSP memakai `'unsafe-inline'` untuk script karena Cache Components/PPR tidak kompatibel dengan CSP berbasis nonce. Perlindungan XSS utama tetap escaping React dan escape JSON-LD.
 - `npm audit` penuh menyisakan 7 moderate di `@typescript-eslint`/`minimatch` (tooling lint, bukan runtime). Perbaikannya menunggu rilis `eslint-config-next`/`@typescript-eslint` yang lebih baru.
->>>>>>> update_ui
 
 ### Catatan dan temuan
 
-- 19 halaman dashboard masih memakai `PlaceholderPage`.
+- 18 halaman dashboard masih memakai `PlaceholderPage` (13 Desember 2026).
 - `tests/e2e` belum ada, sehingga `npm run test:e2e` belum memiliki test.
-- Dev log menampilkan peringatan Next.js terkait `instant`/uncached data saat redirect role; build production tetap berhasil.
-- Cache Components mengirim shell lebih dulu, sehingga `notFound()` pada detail kost menjadi soft 404 (200 + `noindex`). Hard 404 memerlukan pemeriksaan slug di Proxy.
-- Vulnerability dependency sudah diperbaiki lewat `overrides`: `cross-spawn` 7.1.2 dan `effect` 3.22.6. `npm audit --omit=dev` kini 0; sisa 7 moderate hanya pada tooling lint.
-- Rate limit baru mencakup endpoint autentikasi dan Server Action autentikasi (login, registrasi, reset password, permintaan email). Endpoint sensitif lain belum ada, sehingga item rate limiting pada Section 12 ditandai sebagian.
-<<<<<<< HEAD
-- Route API kustom yang ada saat ini bersifat publik: `POST /api/properties/[slug]/view` (rate limited) dan `GET /uploads/avatars/[file]`. `requireApiRole` dan helper kepemilikan sudah tersedia tetapi belum dipakai pada route API. Section 2.2 “Proteksi API berdasarkan role” sengaja tetap belum selesai.
-=======
-- Belum ada route API kustom; `requireApiRole` dan helper kepemilikan sudah tersedia tetapi belum dipakai. Section 2.2 “Proteksi API berdasarkan role” sengaja tetap belum selesai.
-- Fitur upload belum ada, sehingga proteksi upload file dan validasi MIME/ukuran tetap belum dikerjakan (Section 12 dan Section 5.5).
->>>>>>> update_ui
+- Build production dan typecheck sempat gagal pada audit 13 Desember 2026 pagi (missing export `parsePublicRegisterRole` + pemanggilan `propertyCardSelect()`), lalu **diperbaiki pada hari yang sama** lewat §13.4: typecheck 0 error dan build berhasil (lihat Catatan 13.4). Alur registrasi dua-langkah yang tak terhubung dihapus; `/register/data` kini 404.
+- Slug kost yang tidak dikenal kini merespons 404 hard karena `generateMetadata` memanggil `notFound()` sebelum shell Cache Components terkirim. Deskripsi soft-404 pada catatan verifikasi awal Desember sudah tidak berlaku.
+- Vulnerability dependency sudah diperbaiki lewat `overrides`: `cross-spawn` 7.1.2 dan `effect` 3.22.6. `npm audit --omit=dev` kini 0 (diverifikasi ulang 13 Desember 2026); sisa 7 moderate hanya pada tooling lint.
+- Rate limiting mencakup endpoint autentikasi, Server Action autentikasi (login, registrasi, reset password, permintaan email), dan API tenant (`/api/tenant/contacts`, `/api/tenant/search-history`) serta view counter. Item rate limiting pada Section 12 tetap ditandai sebagian karena penyimpanan masih in-memory per proses.
+- Route API kustom yang ada: `POST /api/tenant/contacts` dan `POST /api/tenant/search-history` (keduanya khusus TENANT lewat `requireApiRole`, rate-limited, divalidasi Zod), `POST /api/properties/[slug]/view` (publik by design, rate limited), dan `GET /uploads/avatars/[file]`. Section 2.2 “Proteksi API berdasarkan role” ditandai sebagian karena belum ada matriks proteksi untuk seluruh API.
+- Proteksi upload file kini berlaku untuk avatar pemilik (Section 12 ditandai `[~]`); upload foto kost dan bukti transfer belum dibangun, sehingga Section 5.5 tetap `[ ]`.
 
 ---
 

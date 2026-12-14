@@ -43,6 +43,7 @@ async function ProfileSection({ userId }: { userId: string }) {
     name: profile.name,
     email: profile.email,
     phone: profile.phone,
+    showWhatsAppContact: profile.showWhatsAppContact,
     image: profile.image,
     address: profile.profile?.address ?? null,
     birthDate: profile.profile?.birthDate

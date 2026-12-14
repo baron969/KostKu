@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 
 import { requireRole } from "@/server/policies/auth-guard";
 import { DashboardShell, type NavSection } from "@/components/layouts/dashboard-shell";
 import { ROLES } from "@/lib/permissions";
+import { getUnreadNotificationCount } from "@/modules/notifications/queries";
 
 /**
  * Admin is deliberately scoped to monitoring and account management only.
@@ -33,9 +35,27 @@ export default async function AdminLayout({
 }) {
   const user = await requireRole(ROLES.ADMIN);
 
+  await connection();
+  const unreadNotifications = await getUnreadNotificationCount(user.id);
+  const sections: NavSection[] = SECTIONS.map((section) =>
+    section.title !== "Utama"
+      ? section
+      : {
+          title: section.title,
+          items: [
+            ...section.items,
+            {
+              href: "/admin/notifications",
+              label: "Notifikasi",
+              badge: unreadNotifications,
+            },
+          ],
+        },
+  );
+
   return (
     <DashboardShell
-      sections={SECTIONS}
+      sections={sections}
       userLabel={user.name}
       roleLabel="Dashboard Admin"
     >

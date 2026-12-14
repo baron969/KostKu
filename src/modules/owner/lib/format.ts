@@ -1,9 +1,18 @@
-import type { PropertyStatus } from "@/generated/prisma/enums";
+import type { LeaseStatus, PropertyStatus } from "@/generated/prisma/enums";
 
 export const BOARDING_LABEL: Record<string, string> = {
   MALE: "Kost putra",
   FEMALE: "Kost putri",
   MIXED: "Kost campur",
+};
+
+export const LEASE_STATUS: Record<
+  LeaseStatus,
+  { label: string; tone: "neutral" | "success" | "warning" }
+> = {
+  ACTIVE: { label: "Aktif", tone: "success" },
+  COMPLETED: { label: "Selesai", tone: "neutral" },
+  TERMINATED: { label: "Diakhiri", tone: "warning" },
 };
 
 export const PROPERTY_STATUS: Record<

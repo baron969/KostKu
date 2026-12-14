@@ -5,6 +5,8 @@ import { nextCookies } from "better-auth/next-js";
 import { env } from "@/lib/env";
 import { passwordResetEmail, sendEmail, verificationEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/modules/notifications/service";
+import { NOTIFICATION_TYPES } from "@/modules/notifications/types";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -129,6 +131,45 @@ export const auth = betterAuth({
         type: "string",
         required: false,
         input: true,
+      },
+      // Never taken from client input; toggled server-side from the owner
+      // profile form, like role/status above.
+      showWhatsAppContact: {
+        type: "boolean",
+        required: false,
+        defaultValue: true,
+        input: false,
+      },
+    },
+  },
+
+  databaseHooks: {
+    account: {
+      update: {
+        // Fires for both change-password (signed in) and reset-password
+        // (forgot password), which have no session user to key on. The path
+        // guard keeps unrelated account updates (OAuth token refresh) out.
+        after: async (account, context) => {
+          if (
+            context?.path !== "/change-password" &&
+            context?.path !== "/reset-password"
+          ) {
+            return;
+          }
+
+          try {
+            await createNotification({
+              userId: account.userId,
+              title: "Password berhasil diubah",
+              message:
+                "Password akun Anda baru saja diubah. Jika bukan Anda yang mengubahnya, segera ubah kembali password Anda.",
+              type: NOTIFICATION_TYPES.ACCOUNT_PASSWORD_CHANGED,
+            });
+          } catch (error) {
+            // A notification failure must never fail the password change.
+            console.error("[auth] Failed to create password-changed notification", error);
+          }
+        },
       },
     },
   },

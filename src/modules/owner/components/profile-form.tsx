@@ -24,6 +24,7 @@ export type OwnerProfileFormData = {
   name: string;
   email: string;
   phone: string | null;
+  showWhatsAppContact: boolean;
   image: string | null;
   address: string | null;
   birthDate: string | null;
@@ -114,6 +115,28 @@ export function OwnerProfileForm({ profile }: { profile: OwnerProfileFormData })
                 />
               )}
             </Field>
+
+            <div className="sm:col-span-2">
+              <Field
+                label="Tombol WhatsApp di halaman kost"
+                hint="Bila tidak diaktifkan, tombol kontak tidak muncul di halaman kost Anda. Nomor tetap tersimpan untuk keperluan akun."
+              >
+                {(fieldProps) => (
+                  <span className="flex items-center gap-2.5">
+                    <input
+                      {...fieldProps}
+                      type="checkbox"
+                      name="showWhatsAppContact"
+                      defaultChecked={profile.showWhatsAppContact}
+                      className="size-4 shrink-0 accent-terra"
+                    />
+                    <span className="text-sm text-foreground">
+                      Izinkan pencari menghubungi saya lewat WhatsApp
+                    </span>
+                  </span>
+                )}
+              </Field>
+            </div>
 
             <Field label="Email" hint="Email akun tidak dapat diubah di sini.">
               {(fieldProps) => (

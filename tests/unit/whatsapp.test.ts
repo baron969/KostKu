@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toWhatsAppLink } from "@/lib/whatsapp";
+import { buildWhatsAppMessage, toWhatsAppLink } from "@/lib/whatsapp";
 
 describe("toWhatsAppLink", () => {
   it("converts a local 0-prefixed number to a wa.me link", () => {
@@ -18,6 +18,12 @@ describe("toWhatsAppLink", () => {
   it("assumes Indonesia when no country code is present", () => {
     expect(toWhatsAppLink("81234567890", "Halo") ).toBe(
       "https://wa.me/6281234567890?text=Halo",
+    );
+  });
+
+  it("builds the pre-filled enquiry message from the listing", () => {
+    expect(buildWhatsAppMessage("Kost Putri Cendana", "Padang Utara")).toBe(
+      "Halo, saya tertarik dengan Kost Putri Cendana di Padang Utara. Apakah masih ada kamar yang tersedia?",
     );
   });
 

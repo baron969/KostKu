@@ -13,6 +13,8 @@ import { SITE } from "@/lib/site";
 export type NavItem = {
   href: string;
   label: string;
+  /** Real unread count; rendered as a badge only when greater than zero. */
+  badge?: number;
 };
 
 export type NavSection = {
@@ -170,7 +172,20 @@ export function DashboardSidebar({
                             : "text-rail-muted hover:bg-rail-raised/60 hover:text-rail-foreground",
                         )}
                       >
-                        {item.label}
+                        <span>{item.label}</span>
+                        {item.badge ? (
+                          <>
+                            <span
+                              aria-hidden="true"
+                              className="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-terra px-1.5 py-0.5 text-[11px] leading-none font-semibold text-on-terra tabular-nums"
+                            >
+                              {item.badge > 99 ? "99+" : item.badge}
+                            </span>
+                            <span className="sr-only">
+                              {item.badge} notifikasi belum dibaca
+                            </span>
+                          </>
+                        ) : null}
                       </Link>
                     </li>
                   );

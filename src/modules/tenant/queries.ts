@@ -42,7 +42,7 @@ export async function getFavoriteProperties(userId: string) {
   const rows = await prisma.favorite.findMany({
     where: { tenantId: userId, property: { status: "PUBLISHED" } },
     orderBy: { createdAt: "desc" },
-    select: { property: { select: propertyCardSelect() } },
+    select: { property: { select: propertyCardSelect } },
   });
   return rows.map((row) => row.property);
 }
@@ -56,7 +56,7 @@ export async function getRecentlyViewedProperties(
     where: { viewerId: userId, property: { status: "PUBLISHED" } },
     orderBy: { viewedAt: "desc" },
     take: 40,
-    select: { propertyId: true, property: { select: propertyCardSelect() } },
+    select: { propertyId: true, property: { select: propertyCardSelect } },
   });
 
   const seen = new Set<string>();
@@ -106,7 +106,7 @@ export async function getRecommendedProperties(userId: string, take = 3) {
       where: { status: "PUBLISHED" },
       orderBy: { createdAt: "desc" },
       take,
-      select: propertyCardSelect(),
+      select: propertyCardSelect,
     });
   }
 
@@ -138,7 +138,7 @@ export async function getRecommendedProperties(userId: string, take = 3) {
     },
     orderBy: { createdAt: "desc" },
     take: 24,
-    select: { ...propertyCardSelect(), districtId: true, createdAt: true },
+    select: { ...propertyCardSelect, districtId: true, createdAt: true },
   });
 
   const scored = candidates
@@ -166,7 +166,7 @@ export async function getRecommendedProperties(userId: string, take = 3) {
     },
     orderBy: { createdAt: "desc" },
     take: take - scored.length,
-    select: propertyCardSelect(),
+    select: propertyCardSelect,
   });
   return [...scored, ...fallback];
 }

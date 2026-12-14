@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import type { PropertyAvailability } from "@/modules/public/queries";
 import { RoofMotif } from "./roof-motif";
 
 export type PropertyCardData = {
@@ -17,9 +18,11 @@ export type PropertyCardData = {
   rooms: {
     rentalOptions: { durationMonths: number; price: unknown }[];
   }[];
+  /** Present on list pages; omitted on contexts that do not compute it. */
+  availability?: PropertyAvailability;
 };
 
-const BOARDING_LABEL: Record<string, string> = {
+export const BOARDING_LABEL: Record<string, string> = {
   MALE: "Kost Putra",
   FEMALE: "Kost Putri",
   MIXED: "Kost Campur",
@@ -95,6 +98,28 @@ export function PropertyCard({
           <span className="absolute top-3 left-3 rounded-sm bg-surface/95 px-2 py-1 text-xs text-foreground ring-1 ring-border backdrop-blur-sm">
             {boardingLabel}
           </span>
+
+          {property.availability ? (
+            <Badge
+              tone={
+                property.availability.state === "available"
+                  ? "success"
+                  : property.availability.state === "full"
+                    ? "warning"
+                    : "neutral"
+              }
+              withDot={property.availability.state !== "unknown"}
+              className="absolute top-3 right-3 shadow-sm"
+            >
+              {property.availability.state === "available"
+                ? property.availability.availableUnits > 1
+                  ? `Tersedia · ${property.availability.availableUnits} unit`
+                  : "Tersedia"
+                : property.availability.state === "full"
+                  ? "Penuh"
+                  : "Ketersediaan belum dicatat"}
+            </Badge>
+          ) : null}
         </div>
 
         <div className="flex flex-1 flex-col p-5">

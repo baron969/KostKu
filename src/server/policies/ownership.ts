@@ -50,6 +50,28 @@ export async function assertPropertyOwnership(
   return property;
 }
 
+/** Room is accessible only to the owner of its property (single query, TDD §6.3). */
+export async function assertRoomOwnership(roomId: string, ownerId: string) {
+  const room = await prisma.room.findUnique({
+    where: { id: roomId },
+    select: {
+      id: true,
+      propertyId: true,
+      property: { select: { ownerId: true, slug: true } },
+    },
+  });
+
+  if (!room) {
+    throw new NotFoundError("Room not found.");
+  }
+
+  if (room.property.ownerId !== ownerId) {
+    throw new ForbiddenError("You do not own this room.");
+  }
+
+  return room;
+}
+
 /** Booking is accessible to its tenant and to the owner of the property. */
 export async function assertBookingAccess(
   bookingId: string,

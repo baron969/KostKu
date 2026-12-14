@@ -90,6 +90,8 @@ async function ActivitySection({ userId }: { userId: string }) {
   );
 }
 
+export const instant = false;
+
 export default async function TenantActivityPage() {
   const user = await requireRole(ROLES.TENANT);
 

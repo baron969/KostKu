@@ -11,9 +11,12 @@ import {
   PropertyForm,
   type PropertyFormValues,
 } from "@/modules/owner/components/property-form";
+import { PropertyPhotoManager } from "@/modules/owner/components/property-photo-manager";
 import {
   getOwnerDistricts,
+  getOwnerFacilities,
   getOwnerPropertyForEdit,
+  getOwnerPropertyPhotos,
 } from "@/modules/owner/queries";
 
 function EditSkeleton() {
@@ -54,9 +57,11 @@ async function EditPropertySection({
 }) {
   await connection();
 
-  const [property, districts] = await Promise.all([
+  const [property, districts, facilities, photos] = await Promise.all([
     getOwnerPropertyForEdit(ownerId, propertyId),
     getOwnerDistricts(),
+    getOwnerFacilities(),
+    getOwnerPropertyPhotos(ownerId, propertyId),
   ]);
 
   if (!property) notFound();
@@ -70,6 +75,8 @@ async function EditPropertySection({
     boardingType: property.boardingType,
     status: property.status,
     slug: property.slug,
+    facilityIds: property.facilities.map((item) => item.facilityId),
+    rules: property.rules,
   };
 
   return (
@@ -87,7 +94,14 @@ async function EditPropertySection({
         </Alert>
       ) : null}
 
-      <PropertyForm mode="edit" districts={districts} property={initial} />
+      <PropertyForm
+        mode="edit"
+        districts={districts}
+        facilities={facilities}
+        property={initial}
+      />
+
+      <PropertyPhotoManager propertyId={property.id} photos={photos} />
     </PageStack>
   );
 }

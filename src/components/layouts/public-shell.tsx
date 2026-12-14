@@ -63,7 +63,7 @@ function AccountActionsSkeleton() {
  * The final logo is still open (design.md §15), so this is deliberately just
  * the product name in the interface face — no gradient tile, no sparkle.
  */
-export function Wordmark({ className }: { className?: string }) {
+function Wordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
@@ -77,7 +77,7 @@ export function Wordmark({ className }: { className?: string }) {
   );
 }
 
-export function PublicHeader({ session }: { session?: boolean }) {
+function PublicHeader({ session }: { session?: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-wall">
       <div className="mx-auto flex h-16 w-full max-w-page items-center gap-2 px-4 sm:px-6">
@@ -136,7 +136,7 @@ const FOOTER_LINKS = [
   },
 ] as const;
 
-export function PublicFooter() {
+function PublicFooter() {
   return (
     <footer className="mt-20 border-t border-border bg-paper">
       <div className="mx-auto w-full max-w-page px-4 py-14 sm:px-6">

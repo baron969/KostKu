@@ -82,6 +82,7 @@ export async function updateOwnerProfileAction(
       data: {
         name: parsed.data.name,
         phone: parsed.data.phone || null,
+        showWhatsAppContact: parsed.data.showWhatsAppContact === "on",
         image: imageUrl,
       },
     }),

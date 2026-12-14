@@ -23,3 +23,8 @@ export function toWhatsAppLink(
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+/** Pre-filled message a visitor sends when tapping an owner's contact button. */
+export function buildWhatsAppMessage(propertyName: string, districtName: string) {
+  return `Halo, saya tertarik dengan ${propertyName} di ${districtName}. Apakah masih ada kamar yang tersedia?`;
+}

@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       filters.minPrice !== undefined ||
       filters.maxPrice !== undefined ||
       filters.boardingType ||
-      (filters.facilityIds && filters.facilityIds.length > 0) ||
+      (filters.facilities && filters.facilities.length > 0) ||
       filters.availableOnly ||
       (filters.sort && filters.sort !== "newest"),
   );
@@ -75,7 +75,7 @@ export async function POST(request: Request) {
   });
 
   const sameFacilities =
-    JSON.stringify([...(filters.facilityIds ?? [])].sort()) ===
+    JSON.stringify([...(filters.facilities ?? [])].sort()) ===
     JSON.stringify(
       Array.isArray(latest?.facilityIds)
         ? [...latest.facilityIds].sort()
@@ -103,7 +103,7 @@ export async function POST(request: Request) {
       minPrice: filters.minPrice ?? null,
       maxPrice: filters.maxPrice ?? null,
       boardingType: filters.boardingType ?? null,
-      facilityIds: filters.facilityIds ?? [],
+      facilityIds: filters.facilities ?? [],
       availableOnly: Boolean(filters.availableOnly),
       sort: filters.sort ?? null,
       page: 1,

@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { CircleAlert, CircleCheck, ExternalLink } from "lucide-react";
+import { useActionState, useState } from "react";
+import {
+  CircleAlert,
+  CircleCheck,
+  ExternalLink,
+  Plus,
+  Trash2,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,15 +42,21 @@ export type PropertyFormValues = {
   boardingType: string;
   status?: PropertyStatus;
   slug?: string;
+  facilityIds?: string[];
+  rules?: { title: string; description: string; isActive: boolean }[];
 };
+
+type RuleDraft = { title: string; description: string; isActive: boolean };
 
 export function PropertyForm({
   mode,
   districts,
+  facilities = [],
   property,
 }: {
   mode: "create" | "edit";
   districts: { id: string; name: string }[];
+  facilities?: { id: string; name: string }[];
   property?: PropertyFormValues;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -54,6 +66,15 @@ export function PropertyForm({
 
   const errors = state && !state.ok ? state.fieldErrors : undefined;
   const status = property?.status ? PROPERTY_STATUS[property.status] : null;
+  const [ruleRows, setRuleRows] = useState<RuleDraft[]>(
+    property?.rules && property.rules.length > 0
+      ? property.rules
+      : [{ title: "", description: "", isActive: true }],
+  );
+  const updateRule = (index: number, patch: Partial<RuleDraft>) =>
+    setRuleRows((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
 
   return (
     <form action={formAction} className="grid gap-5 lg:grid-cols-3">
@@ -186,6 +207,156 @@ export function PropertyForm({
           </CardContent>
         </Card>
 
+        <Card>
+          <CardHeader className="px-5 pt-5 pb-3">
+            <CardTitle>Fasilitas</CardTitle>
+            <CardDescription>
+              Fasilitas bersama properti yang tampil di katalog dan halaman
+              detail.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 px-5 pb-5">
+            {facilities.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {facilities.map((facility) => (
+                  <label
+                    key={facility.id}
+                    className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border bg-surface px-3 text-sm text-foreground transition-colors duration-150 hover:border-border-strong focus-within:outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background has-checked:border-primary has-checked:bg-primary-soft"
+                  >
+                    <input
+                      type="checkbox"
+                      name="facilities"
+                      value={facility.id}
+                      defaultChecked={Boolean(
+                        property?.facilityIds?.includes(facility.id),
+                      )}
+                      className="size-4 shrink-0 cursor-pointer accent-terra"
+                    />
+                    {facility.name}
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Belum ada fasilitas yang tersedia untuk dipilih.
+              </p>
+            )}
+            {errors?.facilities?.[0] ? (
+              <p className="text-sm text-danger-foreground">
+                {errors.facilities[0]}
+              </p>
+            ) : null}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="px-5 pt-5 pb-3">
+            <CardTitle>Peraturan kost</CardTitle>
+            <CardDescription>
+              Aturan yang berlaku untuk penghuni. Baris yang tidak diisi
+              diabaikan; hapus baris berarti peraturannya dihapus saat
+              disimpan.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 px-5 pb-5">
+            {ruleRows.map((row, index) => (
+              <div
+                key={index}
+                className="space-y-3 rounded-md border border-border p-4"
+              >
+                <div>
+                  <label
+                    htmlFor={`rule-title-${index}`}
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Judul peraturan
+                  </label>
+                  <Input
+                    id={`rule-title-${index}`}
+                    name={`ruleTitle_${index}`}
+                    value={row.title}
+                    onChange={(event) =>
+                      updateRule(index, { title: event.target.value })
+                    }
+                    placeholder="Contoh: Jam malam"
+                    maxLength={191}
+                    className="mt-2"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor={`rule-description-${index}`}
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Deskripsi
+                  </label>
+                  <Textarea
+                    id={`rule-description-${index}`}
+                    name={`ruleDescription_${index}`}
+                    value={row.description}
+                    onChange={(event) =>
+                      updateRule(index, { description: event.target.value })
+                    }
+                    placeholder="Jelaskan aturan ini untuk penghuni."
+                    rows={2}
+                    maxLength={2000}
+                    className="mt-2"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-foreground">
+                    <input
+                      type="checkbox"
+                      name={`ruleActive_${index}`}
+                      checked={row.isActive}
+                      onChange={(event) =>
+                        updateRule(index, { isActive: event.target.checked })
+                      }
+                      className="size-4 shrink-0 cursor-pointer accent-terra"
+                    />
+                    Berlaku (tampil ke calon penghuni)
+                  </label>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={<Trash2 strokeWidth={1.5} aria-hidden="true" />}
+                    onClick={() =>
+                      setRuleRows((rows) =>
+                        rows.length <= 1
+                          ? [{ title: "", description: "", isActive: true }]
+                          : rows.filter((_, i) => i !== index),
+                      )
+                    }
+                  >
+                    Hapus baris
+                  </Button>
+                </div>
+              </div>
+            ))}
+
+            <Button
+              type="button"
+              variant="outline"
+              leadingIcon={<Plus strokeWidth={1.5} aria-hidden="true" />}
+              onClick={() =>
+                setRuleRows((rows) => [
+                  ...rows,
+                  { title: "", description: "", isActive: true },
+                ])
+              }
+            >
+              Tambah peraturan
+            </Button>
+
+            {errors?.rules?.map((message) => (
+              <p key={message} className="text-sm text-danger-foreground">
+                {message}
+              </p>
+            ))}
+          </CardContent>
+        </Card>
+
         <div className="flex flex-wrap items-center gap-2">
           {mode === "create" ? (
             <>
@@ -275,9 +446,23 @@ export function PropertyForm({
               <li>Nama properti dan deskripsi yang jelas</li>
               <li>Alamat lengkap dan kecamatan</li>
               <li>Tipe kost sesuai penghuni yang diterima</li>
+              <li>Fasilitas dan peraturan yang jelas</li>
             </ul>
             <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
-              Data kamar, harga, dan foto dikelola pada tahap berikutnya.
+              Kamar, harga per durasi, dan unit dikelola di halaman Kamar.
+              Foto properti dikelola pada bagian Foto di halaman ini (setelah
+              properti dibuat).
+              {property?.id ? (
+                <>
+                  {" "}
+                  <Link
+                    href={`/owner/rooms?propertyId=${property.id}`}
+                    className="font-medium text-terra-text underline decoration-terra/40 underline-offset-4 hover:decoration-terra"
+                  >
+                    Buka halaman Kamar
+                  </Link>
+                </>
+              ) : null}
             </p>
           </CardContent>
         </Card>

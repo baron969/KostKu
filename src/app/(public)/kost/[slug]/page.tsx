@@ -7,28 +7,32 @@ import { Building2, Check, MapPin } from "lucide-react";
 
 import { PublicShell } from "@/components/layouts/public-shell";
 import { RoofMotif } from "@/components/public/roof-motif";
-<<<<<<< HEAD
-=======
 import { PropertyViewTracker } from "@/components/shared/property-view-tracker";
-import { Reveal } from "@/components/shared/reveal";
->>>>>>> owner_dashboard
+import { ContactOwnerButton } from "@/components/tenant/contact-owner-button";
+import {
+  BOARDING_LABEL,
+  PropertyCard,
+} from "@/components/public/property-card";
 import { Badge } from "@/components/ui/badge";
+import {
+  getAvailabilityState,
+  summarizeUnitAvailability,
+} from "@/lib/availability";
 import { env } from "@/lib/env";
+import { ROLES } from "@/lib/permissions";
+import { buildWhatsAppMessage, toWhatsAppLink } from "@/lib/whatsapp";
 import { publicPageMetadata } from "@/lib/seo";
 import { getSession } from "@/lib/session";
 import { SITE } from "@/lib/site";
-import { getPropertyBySlug } from "@/modules/public/queries";
+import {
+  getPropertyBySlug,
+  getSimilarProperties,
+} from "@/modules/public/queries";
 
 // Detail pages block on their slug lookup. This opts the route out of
 // instant-navigation validation; Cache Components may still stream the shell,
 // so an unknown slug is a soft 404 marked `noindex` rather than a hard 404.
 export const instant = false;
-
-const BOARDING_LABEL: Record<string, string> = {
-  MALE: "Kost Putra",
-  FEMALE: "Kost Putri",
-  MIXED: "Kost Campur",
-};
 
 function truncate(value: string, length = 155) {
   const normalized = value.replace(/\s+/g, " ").trim();
@@ -184,11 +188,30 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
   );
 }
 
-function PropertyDetail({ property }: { property: PropertyDetailData }) {
+function PropertyDetail({
+  property,
+  canRecordContact,
+}: {
+  property: PropertyDetailData;
+  /** True only for signed-in tenants, whose taps the contacts API records. */
+  canRecordContact: boolean;
+}) {
   const boardingLabel =
     BOARDING_LABEL[property.boardingType] ?? property.boardingType;
+  const availabilitySummary = summarizeUnitAvailability(
+    property.rooms.flatMap((room) => room.units),
+  );
+  const availabilityState = getAvailabilityState(availabilitySummary);
   const siteUrl = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   const cheapest = cheapestRental(property);
+  // The button exists only when the owner allows it and the stored number
+  // normalises to a valid Indonesian mobile; otherwise nothing is rendered.
+  const whatsappHref = property.owner.showWhatsAppContact
+    ? toWhatsAppLink(
+        property.owner.phone,
+        buildWhatsAppMessage(property.name, property.district.name),
+      )
+    : null;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -310,6 +333,15 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
                         {room.description}
                       </p>
                     ) : null}
+                    {room.facilities && room.facilities.length > 0 ? (
+                      <ul className="mt-2 flex flex-wrap gap-1.5">
+                        {room.facilities.map(({ facility }) => (
+                          <li key={facility.name}>
+                            <Badge tone="neutral">{facility.name}</Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     {room.rentalOptions.length > 0 ? (
                       <dl className="mt-3 space-y-1.5">
                         {room.rentalOptions.map((option) => (
@@ -345,8 +377,9 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
           </section>
         </div>
 
-        {/* Summary panel. Only recorded values appear here; there is no booking
-            or contact CTA because that flow does not exist yet (design.md §14.3). */}
+        {/* Summary panel. Only recorded values appear here. There is no booking
+            CTA yet because that flow does not exist (design.md §14.3); the
+            WhatsApp contact button appears only under the conditions above. */}
         <aside className="lg:sticky lg:top-24">
           <div className="rounded-xl border border-border bg-paper p-5">
             <p className="text-xs text-muted-foreground">
@@ -385,7 +418,41 @@ function PropertyDetail({ property }: { property: PropertyDetailData }) {
                   {property.rooms.length}
                 </dd>
               </div>
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-muted-foreground">Ketersediaan</dt>
+                <dd className="text-right font-medium text-foreground">
+                  {availabilityState === "available"
+                    ? "Tersedia"
+                    : availabilityState === "full"
+                      ? "Penuh"
+                      : "Belum dicatat"}
+                  {availabilityState === "available" ? (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {availabilitySummary.availableUnits} dari{" "}
+                      {availabilitySummary.totalActiveUnits} unit kosong
+                      hari ini
+                    </span>
+                  ) : availabilityState === "full" ? (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      Tidak ada unit kosong hari ini
+                    </span>
+                  ) : (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      Pemilik belum mencatat unit kamar
+                    </span>
+                  )}
+                </dd>
+              </div>
             </dl>
+
+            {whatsappHref ? (
+              <ContactOwnerButton
+                href={whatsappHref}
+                propertyId={canRecordContact ? property.id : null}
+              >
+                Hubungi pemilik lewat WhatsApp
+              </ContactOwnerButton>
+            ) : null}
 
             <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
               Konfirmasikan ketersediaan dan biaya tambahan kepada pemilik
@@ -423,11 +490,40 @@ export default async function PropertyDetailPage({
   }
 
   const session = await getSession();
+  const similarProperties = await getSimilarProperties({
+    id: property.id,
+    districtId: property.districtId,
+    boardingType: property.boardingType,
+  });
 
   return (
     <PublicShell session={Boolean(session)}>
       <PropertyViewTracker slug={property.slug} />
-      <PropertyDetail property={property} />
+      <PropertyDetail
+        property={property}
+        canRecordContact={session?.user.role === ROLES.TENANT}
+      />
+      {similarProperties.length > 0 ? (
+        <section aria-labelledby="kost-serupa" className="mt-14">
+          <h2
+            id="kost-serupa"
+            className="text-base font-semibold tracking-tight text-foreground"
+          >
+            Kost serupa
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pilihan lain di kecamatan yang sama atau dengan tipe kost yang
+            sama.
+          </p>
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {similarProperties.map((similar) => (
+              <li key={similar.id} className="h-full">
+                <PropertyCard property={similar} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </PublicShell>
   );
 }

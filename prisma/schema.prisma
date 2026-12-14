@@ -129,6 +129,8 @@ model User {
   emailVerified Boolean    @default(false) @map("email_verified")
   image         String?    @db.VarChar(2048)
   phone         String?    @db.VarChar(32)
+  // Owner-controlled visibility of the WhatsApp contact button on listings.
+  showWhatsAppContact Boolean @default(true) @map("show_whatsapp_contact")
 
   role   UserRole   @default(TENANT)
   status UserStatus @default(ACTIVE)
@@ -157,6 +159,8 @@ model User {
   auditLogs      AuditLog[]
   reportMessages ReportMessage[]
   propertyViews  PropertyView[]      @relation("PropertyViewer")
+  searchHistories SearchHistory[]
+  contactEvents   OwnerContactEvent[]
 
   @@index([role, status])
   @@map("users")
@@ -282,6 +286,7 @@ model Property {
   reviews    Review[]
   reports    Report[]
   views      PropertyView[]
+  contactEvents OwnerContactEvent[]
 
   @@index([ownerId])
   @@index([districtId, status])
@@ -354,6 +359,7 @@ model Facility {
   isActive Boolean @default(true) @map("is_active")
 
   properties PropertyFacility[]
+  rooms      RoomFacility[]
 
   @@map("facilities")
 }
@@ -388,9 +394,23 @@ model Room {
   units         RoomUnit[]
   rentalOptions RentalOption[]
   images        RoomImage[]
+  facilities    RoomFacility[]
 
   @@index([propertyId])
   @@map("rooms")
+}
+
+model RoomFacility {
+  id         String @id @default(uuid()) @db.Char(36)
+  roomId     String @map("room_id") @db.Char(36)
+  facilityId String @map("facility_id") @db.Char(36)
+
+  room     Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, facilityId])
+  @@index([facilityId])
+  @@map("room_facilities")
 }
 
 model RoomUnit {
@@ -604,7 +624,9 @@ model PaymentStatusHistory {
 
 model Lease {
   id         String @id @default(uuid()) @db.Char(36)
-  bookingId  String @unique @map("booking_id") @db.Char(36)
+  // Optional: leases created by the booking flow link their booking (§16),
+  // while manually recorded occupants (§5.7) have none.
+  bookingId  String? @unique @map("booking_id") @db.Char(36)
   tenantId   String @map("tenant_id") @db.Char(36)
   roomUnitId String @map("room_unit_id") @db.Char(36)
 
@@ -615,7 +637,7 @@ model Lease {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  booking  Booking? @relation(fields: [bookingId], references: [id], onDelete: Restrict)
   tenant   User     @relation("LeaseTenant", fields: [tenantId], references: [id], onDelete: Restrict)
   roomUnit RoomUnit @relation(fields: [roomUnitId], references: [id], onDelete: Restrict)
 
@@ -666,6 +688,48 @@ model InvoiceItem {
 
   @@index([invoiceId])
   @@map("invoice_items")
+}
+
+// ═════════════════════════════════════════════════════════════
+// TENANT ACTIVITY
+// Restored to match migration 20261211113949_tenant_activity; the models
+// were missing from this file while code and generated client used them.
+// ═════════════════════════════════════════════════════════════
+
+model SearchHistory {
+  id             String       @id @default(uuid()) @db.Char(36)
+  tenantId       String       @map("tenant_id") @db.Char(36)
+  query          String?      @db.VarChar(191)
+  districtSlug   String?      @map("district_slug") @db.VarChar(80)
+  minPrice       Int?         @map("min_price")
+  maxPrice       Int?         @map("max_price")
+  boardingType   BoardingType? @map("boarding_type")
+  facilityIds    Json?        @map("facility_ids")
+  availableOnly  Boolean      @default(false) @map("available_only")
+  sort           String?      @db.VarChar(20)
+  page           Int          @default(1)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant User @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@map("search_histories")
+}
+
+model OwnerContactEvent {
+  id         String   @id @default(uuid()) @db.Char(36)
+  tenantId   String   @map("tenant_id") @db.Char(36)
+  propertyId String   @map("property_id") @db.Char(36)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  tenant   User     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([propertyId])
+  @@map("owner_contact_events")
 }
 
 // ═════════════════════════════════════════════════════════════

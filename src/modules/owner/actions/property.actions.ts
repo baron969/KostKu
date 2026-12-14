@@ -13,14 +13,20 @@ import {
 } from "@/server/policies/ownership";
 import {
   createPropertySchema,
+  facilityIdsSchema,
   formDataToObject,
+  parseIndexedFormRows,
   propertyCoreSchema,
   propertyIntentSchema,
+  propertyRuleRowSchema,
   propertyStatusSchema,
   updatePropertySchema,
+  type PropertyRuleRowInput,
   type PropertyStatusValue,
 } from "@/modules/owner/schemas/owner.schema";
 import { getPropertyDeleteBlockers } from "@/modules/owner/queries";
+import { createNotifications } from "@/modules/notifications/service";
+import { NOTIFICATION_TYPES } from "@/modules/notifications/types";
 
 export type OwnerActionResult =
   | { ok: true; message: string }
@@ -78,6 +84,68 @@ async function uniqueSlug(base: string) {
   return candidate;
 }
 
+/**
+ * Facilities + rules submitted alongside the core property fields (§5.4).
+ * Blank rule rows from the editor template are ignored; every other row is
+ * validated fully.
+ */
+function parsePropertyExtras(formData: FormData) {
+  const errors: Record<string, string[]> = {};
+
+  const facilityIds = [
+    ...new Set(
+      formData
+        .getAll("facilities")
+        .filter((value): value is string => typeof value === "string"),
+    ),
+  ];
+  const facilitiesParsed = facilityIdsSchema.safeParse(facilityIds);
+  if (!facilitiesParsed.success) {
+    errors.facilities = facilitiesParsed.error.issues.map((i) => i.message);
+  }
+
+  const rules: PropertyRuleRowInput[] = [];
+  const rawRules = parseIndexedFormRows(formData, {
+    title: "ruleTitle",
+    description: "ruleDescription",
+    active: "ruleActive",
+  });
+  for (const { index, fields } of rawRules) {
+    const isBlank =
+      (fields.title === undefined || fields.title.trim() === "") &&
+      (fields.description === undefined || fields.description.trim() === "");
+    if (isBlank) continue;
+    const parsed = propertyRuleRowSchema.safeParse({
+      title: fields.title ?? "",
+      description: fields.description ?? "",
+      isActive: fields.active === "on",
+    });
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        (errors.rules ??= []).push(`Peraturan ke-${index + 1}: ${issue.message}`);
+      }
+      continue;
+    }
+    rules.push(parsed.data);
+  }
+
+  if (Object.keys(errors).length > 0) return { errors } as const;
+  return {
+    facilityIds: facilitiesParsed.success ? facilitiesParsed.data : [],
+    rules,
+    errors: null,
+  } as const;
+}
+
+async function assertFacilitiesExist(ids: string[]) {
+  if (ids.length === 0) return true;
+  const found = await prisma.facility.findMany({
+    where: { id: { in: ids }, isActive: true },
+    select: { id: true },
+  });
+  return found.length === new Set(ids).size;
+}
+
 async function assertDistrict(districtId: string) {
   return prisma.district.findFirst({
     where: { id: districtId, isActive: true },
@@ -109,6 +177,15 @@ export async function createPropertyAction(
     return { ok: false, message: "Tindakan penyimpanan tidak dikenal." };
   }
 
+  const extras = parsePropertyExtras(formData);
+  if (extras.errors) {
+    return {
+      ok: false,
+      message: "Periksa kembali data properti.",
+      fieldErrors: extras.errors,
+    };
+  }
+
   const district = await assertDistrict(parsed.data.districtId);
 
   if (!district) {
@@ -116,6 +193,14 @@ export async function createPropertyAction(
       ok: false,
       message: "Kecamatan yang dipilih tidak tersedia.",
       fieldErrors: { districtId: ["Pilih kecamatan yang tersedia"] },
+    };
+  }
+
+  if (!(await assertFacilitiesExist(extras.facilityIds))) {
+    return {
+      ok: false,
+      message: "Periksa kembali data properti.",
+      fieldErrors: { facilities: ["Ada fasilitas yang dipilih tidak tersedia"] },
     };
   }
 
@@ -131,6 +216,10 @@ export async function createPropertyAction(
       address: parsed.data.address,
       boardingType: parsed.data.boardingType,
       status: intentParsed.data === "publish" ? "PUBLISHED" : "DRAFT",
+      facilities: {
+        create: extras.facilityIds.map((facilityId) => ({ facilityId })),
+      },
+      rules: { create: extras.rules },
     },
     select: { id: true },
   });
@@ -169,6 +258,15 @@ export async function updatePropertyAction(
     throw error;
   }
 
+  const extras = parsePropertyExtras(formData);
+  if (extras.errors) {
+    return {
+      ok: false,
+      message: "Periksa kembali data properti.",
+      fieldErrors: extras.errors,
+    };
+  }
+
   const district = await assertDistrict(parsed.data.districtId);
 
   if (!district) {
@@ -179,15 +277,49 @@ export async function updatePropertyAction(
     };
   }
 
-  await prisma.property.update({
-    where: { id: parsed.data.id },
-    data: {
-      name: parsed.data.name,
-      description: parsed.data.description,
-      address: parsed.data.address,
-      districtId: district.id,
-      boardingType: parsed.data.boardingType,
-    },
+  if (!(await assertFacilitiesExist(extras.facilityIds))) {
+    return {
+      ok: false,
+      message: "Periksa kembali data properti.",
+      fieldErrors: { facilities: ["Ada fasilitas yang dipilih tidak tersedia"] },
+    };
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.property.update({
+      where: { id: parsed.data.id },
+      data: {
+        name: parsed.data.name,
+        description: parsed.data.description,
+        address: parsed.data.address,
+        districtId: district.id,
+        boardingType: parsed.data.boardingType,
+      },
+    });
+    await tx.propertyFacility.deleteMany({
+      where: { propertyId: parsed.data.id },
+    });
+    if (extras.facilityIds.length > 0) {
+      await tx.propertyFacility.createMany({
+        data: extras.facilityIds.map((facilityId) => ({
+          facilityId,
+          propertyId: parsed.data.id,
+        })),
+      });
+    }
+    // Rules carry no downstream references, so the submitted set replaces
+    // the stored set wholesale (rows removed in the editor disappear).
+    await tx.propertyRule.deleteMany({
+      where: { propertyId: parsed.data.id },
+    });
+    if (extras.rules.length > 0) {
+      await tx.propertyRule.createMany({
+        data: extras.rules.map((rule) => ({
+          ...rule,
+          propertyId: parsed.data.id,
+        })),
+      });
+    }
   });
 
   revalidatePath("/owner/dashboard");
@@ -249,6 +381,52 @@ export async function setPropertyStatusAction(
     where: { id: property.id },
     data: { status: statusParsed.data },
   });
+
+  // Tenants who favourited this listing hear about a real status change.
+  // A notification failure must not undo the owner's action, so it is
+  // logged here instead of thrown.
+  if (property.status !== statusParsed.data) {
+    try {
+      const named = await prisma.property.findUnique({
+        where: { id: property.id },
+        select: { name: true },
+      });
+      const favouritingTenants = await prisma.favorite.findMany({
+        where: { propertyId: property.id },
+        select: { tenantId: true },
+      });
+
+      if (named) {
+        const copy =
+          statusParsed.data === "PUBLISHED"
+            ? {
+                title: `${named.name} kembali ditayangkan`,
+                message: `Kost ${named.name} yang Anda favoritkan kini kembali muncul di katalog.`,
+              }
+            : statusParsed.data === "ARCHIVED"
+              ? {
+                  title: `${named.name} dinonaktifkan`,
+                  message: `Kost ${named.name} yang Anda favoritkan tidak lagi ditayangkan di katalog.`,
+                }
+              : {
+                  title: `${named.name} menjadi draft`,
+                  message: `Kost ${named.name} yang Anda favoritkan sedang tidak ditayangkan.`,
+                };
+
+        await createNotifications(
+          favouritingTenants.map((favorite) => favorite.tenantId),
+          {
+            ...copy,
+            type: NOTIFICATION_TYPES.PROPERTY_STATUS_CHANGED,
+            referenceType: "Property",
+            referenceId: property.id,
+          },
+        );
+      }
+    } catch (error) {
+      console.error("[property] Failed to notify favouriting tenants", error);
+    }
+  }
 
   revalidatePath("/owner/dashboard");
   revalidatePath("/owner/properties");

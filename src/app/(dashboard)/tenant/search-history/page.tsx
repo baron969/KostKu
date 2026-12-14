@@ -148,6 +148,8 @@ async function SearchHistorySection({ userId }: { userId: string }) {
   );
 }
 
+export const instant = false;
+
 export default async function TenantSearchHistoryPage() {
   const user = await requireRole(ROLES.TENANT);
 

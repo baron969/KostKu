@@ -6,14 +6,19 @@ import { ROLES } from "@/lib/permissions";
 import { PageHeader, PageStack } from "@/components/layouts/dashboard-shell";
 import { Skeleton } from "@/components/ui/feedback";
 import { PropertyForm } from "@/modules/owner/components/property-form";
-import { getOwnerDistricts } from "@/modules/owner/queries";
+import { getOwnerDistricts, getOwnerFacilities } from "@/modules/owner/queries";
 
 async function NewPropertySection() {
   await connection();
 
-  const districts = await getOwnerDistricts();
+  const [districts, facilities] = await Promise.all([
+    getOwnerDistricts(),
+    getOwnerFacilities(),
+  ]);
 
-  return <PropertyForm mode="create" districts={districts} />;
+  return (
+    <PropertyForm mode="create" districts={districts} facilities={facilities} />
+  );
 }
 
 function FormSkeleton() {

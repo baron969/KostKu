@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { connection } from "next/server";
 
 import { requireRole } from "@/server/policies/auth-guard";
 import { DashboardShell, type NavSection } from "@/components/layouts/dashboard-shell";
 import { ROLES } from "@/lib/permissions";
+import { getUnreadNotificationCount } from "@/modules/notifications/queries";
 
 const SECTIONS: NavSection[] = [
   { title: "Utama", items: [{ href: "/owner/dashboard", label: "Dashboard" }] },
@@ -46,9 +48,9 @@ const SECTIONS: NavSection[] = [
 export const instant = false;
 
 /**
- * Note: no `Suspense` boundary is needed here yet — this layout only reads
- * the session (cookie-backed). Pages that query Prisma must wrap those
- * queries in `<Suspense>`, required by `cacheComponents`.
+ * Note: this segment is `instant = false`, so the layout may read the
+ * session and the unread-notification count directly. Pages that query
+ * Prisma must still wrap those queries in `<Suspense>` (cacheComponents).
  */
 export default async function OwnerLayout({
   children,
@@ -57,9 +59,27 @@ export default async function OwnerLayout({
 }) {
   const user = await requireRole(ROLES.OWNER);
 
+  await connection();
+  const unreadNotifications = await getUnreadNotificationCount(user.id);
+  const sections: NavSection[] = SECTIONS.map((section) =>
+    section.title !== "Utama"
+      ? section
+      : {
+          title: section.title,
+          items: [
+            ...section.items,
+            {
+              href: "/owner/notifications",
+              label: "Notifikasi",
+              badge: unreadNotifications,
+            },
+          ],
+        },
+  );
+
   return (
     <DashboardShell
-      sections={SECTIONS}
+      sections={sections}
       userLabel={user.name}
       roleLabel="Dashboard Pemilik"
     >
