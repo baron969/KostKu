@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
@@ -48,10 +49,16 @@ function cheapestOption(property: PropertyCardData) {
 export function PropertyCard({
   property,
   eager = false,
+  favoriteSlot,
 }: {
   property: PropertyCardData;
   /** Set on the first card of a results list so the LCP image is not lazy. */
   eager?: boolean;
+  /**
+   * Optional overlay action (favorite heart) rendered as a sibling of the
+   * card link — never inside it — so activating it cannot navigate.
+   */
+  favoriteSlot?: ReactNode;
 }) {
   const cover = property.images[0]?.imageUrl;
   const boardingLabel =
@@ -66,7 +73,7 @@ export function PropertyCard({
   );
 
   return (
-    <div className="h-full">
+    <div className="relative h-full">
       <Link
         href={`/kost/${property.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[border-color,background-color] duration-150 ease-soft hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -174,6 +181,7 @@ export function PropertyCard({
           </div>
         </div>
       </Link>
+      {favoriteSlot}
     </div>
   );
 }

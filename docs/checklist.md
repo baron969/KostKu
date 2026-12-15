@@ -19,11 +19,11 @@
 - [x] Build production berhasil
 - [x] Tidak ada console error yang tidak ditangani
 
-> **Catatan 13.4 (13 Desember 2026, selesai):** Seluruh error typecheck (15) dan kegagalan build diperbaiki pada 13 Desember 2026. Perbaikan `tenant/queries.ts`: pemanggilan `propertyCardSelect()` diubah ke konstanta objek `propertyCardSelect` (5 titik). Alur registrasi dua-langkah yang tidak pernah terhubung dan definisinya tidak ada di branch mana pun dihapus (`role-selection-form.tsx`, `role-options.ts`, halaman `register/data`) atas keputusan pemilik; alur satu-langkah di `/register` dipertahankan tanpa perubahan perilaku (`/register/data` kini 404). Dedup aman: `BOARDING_LABEL` publik disatukan di `property-card.tsx` (halaman detail mengimpornya), `startOfUtcDay` disatukan di `src/lib/availability.ts` (dipakai owner + public queries), dan ekspor tak perlu `Wordmark`/`PublicHeader`/`PublicFooter` di `public-shell.tsx` dicabut (tetap dipakai internal). Pemanggilan format sebaris per konteks dibiarkan. Warning uncached-data pada `/tenant/search-history` dan `/tenant/activity` diatasi dengan `export const instant = false` mengikuti pola halaman notifikasi.
+> **Catatan 13.4 (13 Desember 2026, selesai):** Seluruh error typecheck (15) dan kegagalan build diperbaiki pada 13 Desember 2026. Perbaikan `tenant/queries.ts`: pemanggilan `propertyCardSelect()` diubah ke konstanta objek `propertyCardSelect` (5 titik). Alur registrasi dua-langkah yang tidak pernah terhubung dan definisinya tidak ada di branch mana pun dihapus pada 13 Desember 2026 (`role-selection-form.tsx`, `role-options.ts`, halaman `register/data`); alur itu **dihidupkan kembali dan dihubungkan dengan benar pada 14 Desember 2026** atas permintaan pemilik (definisi `PublicRegisterRole`/`parsePublicRegisterRole` ditambahkan, `RegisterForm` menerima prop `role` terkunci, `/register` kini menjadi langkah 1) — lihat Catatan 2.1. Dedup aman: `BOARDING_LABEL` publik disatukan di `property-card.tsx` (halaman detail mengimpornya), `startOfUtcDay` disatukan di `src/lib/availability.ts` (dipakai owner + public queries), dan ekspor tak perlu `Wordmark`/`PublicHeader`/`PublicFooter` di `public-shell.tsx` dicabut (tetap dipakai internal). Pemanggilan format sebaris per konteks dibiarkan. Warning uncached-data pada `/tenant/search-history` dan `/tenant/activity` diatasi dengan `export const instant = false` mengikuti pola halaman notifikasi.
 >
-> **Verifikasi 13 Desember 2026:** `npm run typecheck` lulus 0 error; `npm run lint` lulus 0 error (4 warning lama di `.github`); `npm test` 14 file / 96 test lulus; `npm run build` berhasil; `npm run start` smoke test rute publik dan auth 200, `/register/data` 404, dan konsol browser Chromium bersih (0 error) di `/search`, `/tenant/search-history`, `/tenant/activity`, `/tenant/dashboard`, `/tenant/notifications` dengan sesi tenant uji (akun uji dihapus setelahnya).
+> **Verifikasi 13 Desember 2026:** `npm run typecheck` lulus 0 error; `npm run lint` lulus 0 error (4 warning lama di `.github`); `npm test` 14 file / 96 test lulus; `npm run build` berhasil; `npm run start` smoke test rute publik dan auth 200 dan konsol browser Chromium bersih (0 error) di `/search`, `/tenant/search-history`, `/tenant/activity`, `/tenant/dashboard`, `/tenant/notifications` dengan sesi tenant uji (akun uji dihapus setelahnya). Saat itu `/register/data` memang 404 karena alur dua-langkah dihapus; alur tersebut dihidupkan kembali pada 14 Desember 2026 (lihat Catatan 2.1).
 >
-> **Item yang tetap `[~]`:** "Tidak ada unused component" dan "Tidak ada dead code" tetap sebagian karena `FavoriteButton`, query tenant (`getFavoriteProperties`, `getRecentlyViewedProperties`, `getRecommendedProperties`, `getTenantProfile`, `getFavoritePropertyIds`), dan primitif `DropdownLabel`/`DropdownCheckboxItem` sengaja dipertahankan untuk Tahap 3 (§6.1–6.3 pada urutan pengerjaan), bukan dihapus.
+> **Item yang tetap `[~]`:** "Tidak ada unused component" dan "Tidak ada dead code" tetap sebagian karena primitif `DropdownLabel`/`DropdownCheckboxItem` pada design-system UI sengaja dipertahankan sebagai API komponen meski belum ada pemakai. Komponen/query §6.1–6.3 yang dulu termasuk daftar ini (`FavoriteButton`, `getFavoriteProperties`, `getFavoritePropertyIds`, `getTenantProfile`, `getRecentlyViewedProperties`, `getRecommendedProperties`) kini semuanya sudah terhubung ke UI (14 Desember 2026).
 
 ---
 
@@ -47,6 +47,7 @@
 
 > **Catatan 2.1**
 >
+> - Registrasi publik adalah dua langkah (14 Desember 2026): `/register` memilih jenis akun (Pencari Kost/Pemilik Kost), lalu `/register/data?role=...` mengisi data dengan role terkunci dari langkah pertama dan indikator langkah yang bisa diklik kembali. Role divalidasi server lewat `parsePublicRegisterRole` (`src/lib/permissions.ts`): nilai selain TENANT/OWNER (termasuk ADMIN) atau tanpa role mengalihkan kembali ke `/register`. Form langkah kedua (`RegisterForm` dengan prop `role`, beserta komponen `RegisterSteps`) tidak lagi memiliki pemilih role. Transisi langkah 1→2 memakai navigasi dokumen penuh (anchor biasa), bukan `router.push`, karena navigasi lunak sempat memantul kembali ke langkah 1 akibat cache redirect role tidak valid — teramati dan terverifikasi deterministik saat pengujian (lihat Verifikasi 13 Desember 2026, butir implementasi registrasi dua langkah).
 > - Verifikasi email dikirim saat registrasi dan tautannya berfungsi, tetapi login belum diwajibkan (`requireEmailVerification: false`) agar gangguan layanan email tidak mengunci pengguna MVP.
 > - Reset password memakai token sekali pakai yang berlaku 1 jam dan mencabut seluruh sesi lama setelah berhasil.
 > - Rate limit login berlaku pada endpoint HTTP Better Auth dan Server Action. Penyimpanannya masih in-memory per proses; deployment multi-instance perlu Redis/DB bersama.
@@ -63,7 +64,7 @@
 - [~] Proteksi akses data antar pengguna
 - [x] Pastikan pencari kost tidak dapat mengakses dashboard pemilik
 - [x] Pastikan pemilik kost tidak dapat mengakses dashboard admin
-- [ ] Pastikan admin tidak dapat melakukan tindakan yang mengubah data pemilik secara langsung
+- [x] Pastikan admin tidak dapat melakukan tindakan yang mengubah data pemilik secara langsung
 - [x] Uji akses halaman melalui URL secara langsung
 - [x] Uji manipulasi request dari browser
 
@@ -72,7 +73,7 @@
 > - `src/proxy.ts` hanya memeriksa keberadaan cookie (optimistic). Pembatasan role yang otoritatif dilakukan di layout/page lewat `requireRole`; karena itu item middleware ditandai sebagian.
 > - Route API kustom yang ada: `POST /api/tenant/contacts` dan `POST /api/tenant/search-history` (keduanya khusus TENANT lewat `requireApiRole`, rate-limited, dan divalidasi Zod), `POST /api/properties/[slug]/view` (publik by design, rate-limited), dan `GET /uploads/avatars/[file]` (penyajian avatar). Item ini tetap sebagian karena belum ada matriks proteksi role untuk seluruh API, dan helper `requireApiRole` baru dipakai di dua route tenant tersebut.
 > - Helper kepemilikan (`assertPropertyOwnership`, `assertBookingAccess`, `assertPaymentVerifier`) tersedia dan lulus unit test. `assertPropertyOwnership` sudah dipakai Server Action properti owner; helper booking dan pembayaran belum punya pemakai karena modul booking/pembayaran belum dibangun.
-> - Tindakan admin yang mengubah data pemilik belum ada (halaman admin masih placeholder), sehingga item terkait belum bisa diuji.
+> - Admin tidak memiliki formulir untuk mengubah konten milik pemilik (informasi, harga, foto, kamar, penghuni, password) — area admin hanya membaca dan, untuk moderasi, mengubah status tayang properti (arsipkan/kembalikan dengan alasan wajib + audit + notifikasi pemilik, §8.3–8.4 dikerjakan 14 Desember 2026). Dengan pembedaan konten-vs-status-tayang itu item ini ditandai selesai.
 > - Manipulasi request yang diuji: registrasi dengan role `ADMIN` ditolak, cookie sesi yang diubah/dicabut ditolak, dan akses lintas dashboard antar-role dialihkan.
 
 ---
@@ -324,25 +325,25 @@
 # 6. TENANT DASHBOARD (PENCARI KOST)
 
 ## 6.3 Favorit Kost
-- [ ] Tambahkan kost ke favorit
-- [ ] Hapus kost dari favorit
-- [ ] Halaman daftar favorit
-- [ ] Sinkronisasi favorit dengan database
-- [ ] Validasi agar tidak ada favorit duplikat
+- [x] Tambahkan kost ke favorit
+- [x] Hapus kost dari favorit
+- [x] Halaman daftar favorit
+- [x] Sinkronisasi favorit dengan database
+- [x] Validasi agar tidak ada favorit duplikat
 
 ## 6.2 Profil Pengguna
-- [ ] Halaman profil
-- [ ] Edit nama
-- [ ] Edit nomor telepon
-- [ ] Edit foto profil
-- [ ] Edit informasi akun
+- [x] Halaman profil
+- [x] Edit nama
+- [x] Edit nomor telepon
+- [x] Edit foto profil
+- [x] Edit informasi akun
 
 ## 6.1 Dashboard Overview
 - [x] Halaman dashboard pencari kost
-- [~] Ringkasan aktivitas
-- [ ] Kost yang terakhir dilihat
-- [ ] Rekomendasi kost
-- [ ] Aktivitas terbaru
+- [x] Ringkasan aktivitas
+- [x] Kost yang terakhir dilihat
+- [x] Rekomendasi kost
+- [x] Aktivitas terbaru
 
 ## 6.4 Riwayat Pencarian
 - [x] Simpan riwayat pencarian
@@ -353,82 +354,102 @@
 ## 6.5 Riwayat Aktivitas
 - [x] Riwayat kost yang dilihat
 - [x] Riwayat kontak pemilik
-- [~] Riwayat interaksi dengan kost
+- [x] Riwayat interaksi dengan kost
 
 > **Catatan 6.4–6.5**
 >
 > - Halaman riwayat pencarian (`/tenant/search-history`) sudah menampilkan daftar, menghapus per item dan semua, serta membuka kembali pencarian. Endpoint `POST /api/tenant/search-history` (khusus TENANT, rate-limited) menyimpan filter yang dikirim klien.
 > - Komponen `SearchHistoryTracker` (`src/components/tenant/search-history-tracker.tsx`) kini terpasang di halaman `/search` untuk tenant yang login. Terverifikasi 13 Desember 2026: pencarian `q=cendana` dari browser tercatat lewat `POST /api/tenant/search-history` (201) dan muncul di halaman riwayat serta lini masa aktivitas. Parameter `minPrice`, `boardingType`, `facilities`, `availability`, `sort`, dan `page` yang dibangun `reopenHref` kini juga dibaca halaman publik `/search` (implementasi §4, 13 Desember 2026).
-> - Halaman aktivitas (`/tenant/activity`) menampilkan lini masa gabungan view, favorit, pencarian, dan kontak dari database. View tercatat lewat tracker halaman detail, kontak lewat tombol WhatsApp untuk tenant login, dan pencarian lewat tracker di atas. Favorit masih tidak dapat ditambahkan dari UI karena `FavoriteButton` belum dipasang di halaman detail dan halaman `/tenant/favorites` masih placeholder. Karena itu riwayat interaksi tetap ditandai sebagian.
+> - Halaman aktivitas (`/tenant/activity`) menampilkan lini masa gabungan view, favorit, pencarian, dan kontak dari database. View tercatat lewat tracker halaman detail, kontak lewat tombol WhatsApp untuk tenant login, dan pencarian lewat tracker di atas. Favorit semula belum dapat ditambahkan dari UI (tombol belum terpasang, halaman masih placeholder); sejak 14 Desember 2026 favorit dapat ditambah/dihapus dari UI sehingga riwayat interaksi naik ke `[x]` (lihat butir berikutnya).
+> - Audit §6 (14 Desember 2026): dashboard tenant (`/tenant/dashboard`) hanya menampilkan header "Ringkasan aktivitas" dan empat kartu statistik (booking aktif, tagihan belum dibayar, kost favorit, notifikasi baru) — terverifikasi dengan sesi tenant (200, kartu tampil). Widget terakhir dilihat, rekomendasi, dan aktivitas terbaru **belum** ada di dashboard, meskipun query pendukungnya (`getRecentlyViewedProperties`, `getRecommendedProperties`, `getTenantActivity`) sudah ada di `src/modules/tenant/queries.ts`. Halaman profil dan favorit masih `PlaceholderPage` (terverifikasi teks placeholder tampil), meskipun backend-nya sudah siap: `updateTenantProfileAction`/`removeTenantAvatarAction` (nama, telepon, foto, alamat, tanggal lahir) dan `toggleFavoriteAction` (termasuk guard duplikat unik) beserta komponen `FavoriteButton` sudah ada tetapi belum terhubung ke UI mana pun. Karena itu item §6.1 widget, §6.2, dan §6.3 tetap `[ ]` sampai UI-nya dikerjakan (Tahap 3). Ketiganya kemudian dikerjakan pada 14 Desember 2026 (widget §6.1 pada butir berikutnya; §6.2 dan §6.3 pada butir setelahnya).
+> - §6.1 selesai dikerjakan pada 14 Desember 2026: dashboard tenant kini menampilkan widget Terakhir Dilihat (query yang sudah ada), Rekomendasi, dan Aktivitas Terbaru (5 item terakhir, memakai komponen `ActivityList` yang sama dengan halaman aktivitas penuh). Bagian yang kosong disembunyikan. Rekomendasi memakai label jujur: "Rekomendasi untuk Anda" hanya bila ada skor personalisasi dari riwayat lihat/favorit (`getRecommendedProperties` kini melaporkan `personalized`); bila tidak ada sinyal, daftar yang sama tampil sebagai "Kost terbaru". Terverifikasi end-to-end dengan Chromium: tenant baru melihat fallback "Kost terbaru" tanpa bagian personal; setelah membuka detail kost, dashboard menampilkan Terakhir Dilihat, Rekomendasi untuk Anda, dan Aktivitas Terbaru berisi kunjungan tersebut. §6.2 dan §6.3 tetap belum dikerjakan pada saat itu.
+> - §6.2 dan §6.3 selesai dikerjakan pada 14 Desember 2026 dengan menghubungkan backend yang sudah ada: halaman `/tenant/profile` memakai `TenantProfileForm` + `updateTenantProfileAction`/`removeTenantAvatarAction` yang sudah ada (nama, telepon, alamat, tanggal lahir, unggah/hapus foto profil dengan validasi avatar yang sama); `FavoriteButton` kini terpasang sebagai tombol inline pada panel ringkasan detail (tenant login, status awal dari `getFavoritePropertyIds`) dan sebagai overlay hati pada kartu di hasil pencarian, widget dashboard, kost serupa, dan halaman favorit; halaman `/tenant/favorites` menampilkan daftar dari `getFavoriteProperties` dengan kartu yang dapat dilepas favoritnya dari tempat yang sama. Duplikat dicegah constraint unik `(tenantId, propertyId)` dan penanganan P2002 pada `toggleFavoriteAction`. Terverifikasi end-to-end dengan Chromium (favorit dari detail bertahan setelah reload, muncul di halaman favorit, lepas dari overlay di kartu, tambah dari overlay pencarian, profil tersimpan setelah reload termasuk foto lalu dihapus, dan peristiwa favorit muncul di lini masa aktivitas), tanpa error konsol. §17 "Pencari kost dapat menyimpan kost favorit" ikut naik ke `[x]`.
 
 ---
 
 # 9. REPORT & MODERATION SYSTEM
 
 ## 9.1 Sistem Pelaporan
-- [ ] Tombol laporkan kost
-- [ ] Pilihan kategori laporan
-- [ ] Input deskripsi laporan
-- [ ] Upload bukti laporan jika diperlukan
-- [ ] Simpan laporan ke database
-- [ ] Cegah laporan duplikat yang tidak wajar
-- [ ] Status laporan
+- [x] Tombol laporkan kost
+- [x] Pilihan kategori laporan
+- [x] Input deskripsi laporan
+- [x] Upload bukti laporan jika diperlukan
+- [x] Simpan laporan ke database
+- [x] Cegah laporan duplikat yang tidak wajar
+- [x] Status laporan
 
 ## 9.2 Penanganan Laporan
-- [ ] Daftar laporan untuk admin
-- [ ] Detail laporan
-- [ ] Proses review laporan
-- [ ] Status laporan: Pending
-- [ ] Status laporan: In Review
-- [ ] Status laporan: Resolved
-- [ ] Status laporan: Rejected
-- [ ] Catatan keputusan admin
-- [ ] Notifikasi hasil laporan
+- [x] Daftar laporan untuk admin
+- [x] Detail laporan
+- [x] Proses review laporan
+- [x] Status laporan: Pending
+- [x] Status laporan: In Review
+- [x] Status laporan: Resolved
+- [x] Status laporan: Rejected
+- [x] Catatan keputusan admin
+- [x] Notifikasi hasil laporan
+
+> **Catatan 9.1–9.2 (14 Desember 2026)**
+>
+> - Pelapor adalah tenant yang login (skema mewajibkan `reporterId`); tombol "Laporkan kost ini" di panel ringkasan detail membuka modal kategori (daftar tetap di `src/modules/reports/lib/report-options.ts`), judul opsional (default label kategori), deskripsi (10–5000 karakter), dan bukti opsional. Pengunjung non-tenant diarahkan ke login dengan `redirectTo` kembali ke halaman kost. Pengiriman dibatasi rate-limit 5 laporan/jam.
+> - Duplikat dicegah di dua lapis: laporan aktif (OPEN/IN_PROGRESS) dari pelapor yang sama untuk properti + kategori yang sama ditolak dengan pesan khusus, dan constraint database tetap menjadi penegak terakhir. Bukti maksimal 3 berkas gambar (JPG/PNG/WebP) 5 MB divalidasi magic bytes, disimpan **apa adanya** (tidak di-resize) di `storage/uploads/reports`, dan hanya dapat dibuka pelapor, peninjau, atau admin lewat route terproteksi `/api/reports/attachments/[file]` (pihak lain menerima 404 yang sama dengan berkas tidak ada).
+> - Pemetaan status checklist ke enum skema: Pending = `OPEN`, In Review = `IN_PROGRESS`, Resolved = `RESOLVED`, Rejected = `CLOSED` (label tampil Ditolak). Keputusan admin mengisi status + catatan wajib dan peninjau (`assignedTo`); catatan disimpan sebagai `ReportMessage` dan diteruskan ke pelapor lewat notifikasi `report_status_changed`. Laporan baru juga menotifikasi semua admin (`report_created`). Keputusan admin **tidak** mengubah properti pemilik dari halaman ini — tindakan moderasi terhadap properti masuk §8.3/§8.4.
+> - Pelapor dapat melihat laporan miliknya beserta status dan catatan peninjau terakhir di `/tenant/reports`. Terverifikasi end-to-end 14 Desember 2026 dengan Chromium: kirim laporan dengan bukti → sukses; pengiriman duplikat aktif ditolak; antrean admin dan detail menampilkan bukti yang termuat lewat route terproteksi (anonim 404); keputusan Selesai + catatan tampil pada laporan pelapor dan notifikasi pelapor. Akun, laporan, dan berkas bukti uji dihapus setelahnya.
+> - Satu bug ditemukan dan diperbaiki saat verifikasi: form laporan yang dibuka ulang setelah sukses menampilkan panel sukses lama karena state action tidak ter-reset; dialog kini komponen terpisah yang di-remount setiap dibuka.
 
 ---
 
 # 8. ADMIN DASHBOARD
 
 ## 8.3 Moderasi Properti
-- [ ] Daftar seluruh properti
-- [ ] Detail properti
-- [ ] Lihat foto properti
-- [ ] Lihat informasi properti
-- [ ] Sistem laporan properti
-- [ ] Daftar properti yang dilaporkan
-- [ ] Review laporan
-- [ ] Catat keputusan moderasi
-- [ ] Sistem penanganan pelanggaran
+- [x] Daftar seluruh properti
+- [x] Detail properti
+- [x] Lihat foto properti
+- [x] Lihat informasi properti
+- [x] Sistem laporan properti
+- [x] Daftar properti yang dilaporkan
+- [x] Review laporan
+- [x] Catat keputusan moderasi
+- [x] Sistem penanganan pelanggaran
 
 ## 8.1 Admin Overview
 - [x] Halaman dashboard admin
-- [~] Statistik jumlah pengguna
+- [x] Statistik jumlah pengguna
 - [x] Statistik jumlah pemilik
 - [x] Statistik jumlah pencari kost
 - [x] Statistik jumlah properti
-- [ ] Statistik properti aktif
-- [ ] Statistik properti nonaktif
+- [x] Statistik properti aktif
+- [x] Statistik properti nonaktif
 
 ## 8.2 Manajemen Pengguna
-- [ ] Daftar seluruh pengguna
-- [ ] Detail pengguna
-- [ ] Filter berdasarkan role
-- [ ] Pencarian pengguna
-- [ ] Lihat status akun
-- [ ] Lihat tanggal registrasi
-- [ ] Lihat aktivitas pengguna
+- [x] Daftar seluruh pengguna
+- [x] Detail pengguna
+- [x] Filter berdasarkan role
+- [x] Pencarian pengguna
+- [x] Lihat status akun
+- [x] Lihat tanggal registrasi
+- [x] Lihat aktivitas pengguna
 
 ## 8.4 Keamanan dan Batasan Admin
-- [ ] Admin tidak dapat mengubah informasi properti pemilik secara langsung
-- [ ] Admin tidak dapat mengubah harga kost
-- [ ] Admin tidak dapat mengubah foto kost
-- [ ] Admin tidak dapat mengubah data penghuni
-- [ ] Admin tidak dapat mengakses atau mengubah password pengguna
-- [ ] Semua tindakan admin tercatat dalam audit log
-- [ ] Setiap tindakan moderasi memiliki alasan
-- [ ] Pemilik mendapatkan informasi jika propertinya dikenai tindakan moderasi
+- [x] Admin tidak dapat mengubah informasi properti pemilik secara langsung
+- [x] Admin tidak dapat mengubah harga kost
+- [x] Admin tidak dapat mengubah foto kost
+- [x] Admin tidak dapat mengubah data penghuni
+- [x] Admin tidak dapat mengakses atau mengubah password pengguna
+- [x] Semua tindakan admin tercatat dalam audit log
+- [x] Setiap tindakan moderasi memiliki alasan
+- [x] Pemilik mendapatkan informasi jika propertinya dikenai tindakan moderasi
 - [ ] Sediakan mekanisme keberatan atau banding bagi pemilik
-- [ ] Terapkan pembatasan akses berdasarkan prinsip least privilege
+- [x] Terapkan pembatasan akses berdasarkan prinsip least privilege
+
+> **Catatan 8.1–8.4 (14 Desember 2026)**
+>
+> - Dashboard admin (`/admin/dashboard`) kini menampilkan total pengguna di samping pemilik/penghuni/admin, properti aktif (PUBLISHED) dan nonaktif, kamar, booking, kartu Laporan Pending yang menaut ke antrean tersaring, widget laporan menunggu terbaru, dan aktivitas admin terbaru dari audit log.
+> - Manajemen pengguna (`/admin/users`, detail `/admin/users/[id]`): pencarian nama/email, filter role (chip + select), status dan tanggal registrasi pada daftar dan detail, ringkasan hitungan (properti, booking, favorit, laporan diajukan, notifikasi), properti milik pengguna, dan lini masa aktivitas gabungan (melihat, mencari, menghubungi, memfavoritkan, melaporkan) dari data yang tercatat. Admin dapat menonaktifkan (SUSPENDED) dan mengaktifkan kembali akun bukan-admin dengan alasan wajib — sesi akun SUSPENDED langsung tertolak; pengguna terkait dinotifikasi; akun sendiri dan sesama admin tidak dapat diubah statusnya dari sini.
+> - Moderasi properti berada di `/admin/monitoring` (daftar semua properti dengan pencarian, filter status, filter "Dengan laporan aktif", jumlah laporan aktif per properti) dan detailnya `/admin/monitoring/[id]` (galeri foto, informasi, fasilitas, peraturan, kamar/harga/unit, daftar laporan properti dengan tautan ke detail laporan, pemilik, dan jejak audit properti). Satu-satunya mutasi admin terhadap properti adalah status tayang: mengarsipkan properti melanggar (wajib alasan, transaksi + audit + notifikasi pemilik) atau mengembalikannya ke katalog. Konten milik pemilik — informasi, harga, foto, kamar, dan data penghuni — tidak pernah diubah admin; tidak ada formulir edit properti di area admin, dan password pengguna tidak pernah ditampilkan maupun diubah admin.
+> - Semua tindakan admin tercatat di `AuditLog` dalam transaksi yang sama dengan mutasinya (`recordAuditLog` di `src/modules/admin/lib/audit.ts`, termasuk IP klien): keputusan laporan (§9.2, diperbarui menerapkannya), pengarsipan/pengembalian properti, dan perubahan status akun. Jejak audit terbaru tampil di dashboard dan Monitoring; jejak per properti tampil di detail moderasi.
+> - Mekanisme keberatan/banding pemilik atas moderasi **belum** dikerjakan (tetap `[ ]`, ditunda atas keputusan pemilik 14 Desember 2026); pemilik saat ini menerima notifikasi alasan moderasi dan properti yang diarsipkan dapat dikembalikan oleh admin.
+> - Terverifikasi end-to-end 14 Desember 2026 dengan Chromium (statistik dashboard, antrean laporan aktif di Monitoring, arsipkan properti dengan alasan → detail publik 404 dan pemilik ternotifikasi → kembalikan → publik 200, cari pengguna → suspend dengan alasan → sesi pemilik langsung dialihkan ke login → aktifkan kembali → akses pulih), tanpa error konsol pada alur tersebut. Data uji dihapus setelahnya.
 
 ---
 
@@ -675,10 +696,10 @@ Checklist ini menjadi syarat sebelum KostKU dianggap siap diluncurkan.
 - [x] Pemilik dapat menghapus atau menonaktifkan properti sendiri
 - [x] Pemilik dapat mengelola foto kost
 - [x] Pemilik dapat mengelola informasi kamar
-- [ ] Pencari kost dapat menyimpan kost favorit
+- [x] Pencari kost dapat menyimpan kost favorit
 - [x] Pencari kost dapat menghubungi pemilik
-- [ ] Pengguna dapat melaporkan properti
-- [ ] Admin dapat memproses laporan tanpa mengubah data pemilik secara langsung
+- [x] Pengguna dapat melaporkan properti
+- [x] Admin dapat memproses laporan tanpa mengubah data pemilik secara langsung
 
 ## Technical Requirements
 - [x] Database stabil
@@ -791,10 +812,10 @@ Gunakan penanda berikut:
 
 | Status | Jumlah |
 | --- | ---: |
-| `[x]` Selesai dan diuji | 272 |
-| `[~]` Sebagian | 41 |
+| `[x]` Selesai dan diuji | 335 |
+| `[~]` Sebagian | 38 |
 | `[!]` Terhambat | 1 |
-| `[ ]` Belum | 145 |
+| `[ ]` Belum | 85 |
 | **Total** | **459** |
 
 ### Perintah otomatis
@@ -803,9 +824,9 @@ Gunakan penanda berikut:
 | --- | --- |
 | `npm run typecheck` | Lulus, 0 error (13 Desember 2026, setelah perbaikan §13.4) |
 | `npm run lint` | Lulus, 0 error (4 warning pada skrip tooling `.github`) |
-| `npm test` | 17 file, 118 test lulus (13 Desember 2026, termasuk test §4, §5.6, §5.5/§5.7, dan §5.8) |
+| `npm test` | 19 file, 130 test lulus (13 Desember 2026 termasuk test §4, §5.6, §5.5/§5.7, §5.8; +2 test registrasi, +5 test laporan, +5 test skema admin 14 Desember 2026) |
 | `npm run build` | Berhasil (13 Desember 2026, setelah perbaikan §13.4; 10 Desember: 42/42 halaman statis) |
-| `npm run start` (smoke test 13 Desember) | Rute publik dan halaman auth 200; `/register/data` 404 (alur dihapus); konsol browser bersih di halaman yang diuji |
+| `npm run start` (smoke test 13 Desember) | Rute publik dan halaman auth 200; konsol browser bersih di halaman yang diuji. Alur registrasi dua langkah yang saat itu dihapus dihidupkan kembali 14 Desember 2026 (lihat Catatan 2.1) |
 | `npx prisma validate` | Schema valid |
 | `npx prisma migrate status` | Database up to date (6 migrations, termasuk `room_facilities` dan `lease_booking_optional`) |
 | `npm run db:seed:demo` | Berhasil 10 Desember, 4 properti demo dipublikasikan (tidak dijalankan ulang 13 Desember) |
@@ -840,7 +861,7 @@ Gunakan penanda berikut:
 - 307 ke `/login?redirectTo=...` tanpa sesi: `/owner/dashboard`, `/tenant/dashboard`, `/admin/dashboard`, `/tenant/notifications`, `/owner/notifications`, `/admin/notifications`, `/tenant/profile`, `/tenant/favorites`, `/tenant/search-history`, `/tenant/activity`.
 - `/kost/tidak-ada-xyz` → **404 hard** (bukan soft 404 seperti pada verifikasi awal Desember).
 
-**Hasil perintah otomatis:** `npm test` 17 file / 118 test lulus (87 pada audit pagi, +9 test §4, +12 test §5.6/§13.4, +8 test §5.5/§5.7, +2 test §5.8); `npm run lint` 0 error (4 warning lama); `npx prisma validate` valid; `npx prisma migrate status` up to date (6 migrations, termasuk `room_facilities` dan `lease_booking_optional`); `npm audit --omit=dev` 0 vulnerability. Audit pagi hari mencatat `typecheck` gagal 15 error dan `build` gagal; keduanya **diperbaiki pada hari yang sama** lewat pekerjaan §13.4 (perbaikan `propertyCardSelect`, penghapusan alur registrasi dua-langkah yang tak terhubung, dedup aman, `instant = false` pada dua halaman tenant) — `typecheck` kini 0 error, `build` berhasil, dan item terkait di §13.4, §15.2, dan §17 kembali `[x]`. Audit pagi hari hanya mengoreksi penanda checklist; implementasi §4 pada hari yang sama mengubah kode pencarian/detail (lihat Catatan 4.1–4.3).
+**Hasil perintah otomatis:** `npm test` 19 file / 130 test lulus (87 pada audit pagi, +9 test §4, +12 test §5.6/§13.4, +8 test §5.5/§5.7, +2 test §5.8, +2 test registrasi dua langkah 14 Desember, +5 test laporan §9 14 Desember, +5 test skema admin §8 14 Desember); `npm run lint` 0 error (4 warning lama); `npx prisma validate` valid; `npx prisma migrate status` up to date (6 migrations, termasuk `room_facilities` dan `lease_booking_optional`); `npm audit --omit=dev` 0 vulnerability. Audit pagi hari mencatat `typecheck` gagal 15 error dan `build` gagal; keduanya **diperbaiki pada hari yang sama** lewat pekerjaan §13.4 (perbaikan `propertyCardSelect`, penghapusan alur registrasi dua-langkah yang tak terhubung, dedup aman, `instant = false` pada dua halaman tenant) — `typecheck` kini 0 error, `build` berhasil, dan item terkait di §13.4, §15.2, dan §17 kembali `[x]`. Audit pagi hari hanya mengoreksi penanda checklist; implementasi §4 pada hari yang sama mengubah kode pencarian/detail (lihat Catatan 4.1–4.3).
 
 **Penanda yang dikoreksi pada 13 Desember 2026** (alasan di Catatan 5.4, 6.4–6.5, 13.4, dan catatan §2.2/§12):
 
@@ -849,6 +870,9 @@ Gunakan penanda berikut:
 - Konflik merge `HEAD` vs `update_ui` di bagian akhir file ini diselesaikan dengan menggabungkan blok Verifikasi Owner Dashboard dan Verifikasi Security; angka ringkasan status di atas dihitung ulang dari seluruh baris tugas checklist.
 - Implementasi §4 (13 Desember 2026, lihat Catatan 4.1–4.3): seluruh item §4.1–4.3 ditandai selesai kecuali "Informasi pemilik" dan "Informasi kontak pemilik" yang tetap `[~]`; §6.4 "Simpan riwayat pencarian" naik ke `[x]` setelah tracker terpasang dan terverifikasi dengan sesi tenant; §17 "Pengguna dapat mencari kost" naik ke `[x]`. Filter harga/tipe/fasilitas/ketersediaan, sorting harga, dan pagination terverifikasi lewat `npm run dev` + Chromium (375px dan 1280px: tanpa overflow horizontal, tanpa error konsol). Semantik yang dipilih: harga = ada opsi sewa aktif dalam rentang; fasilitas = semua terpilih wajib ada; ketersediaan tanpa unit tercatat berlabel "Ketersediaan belum dicatat" dan tersaring keluar dari filter tersedia.
 - Implementasi §5.8 (13 Desember 2026, lihat Catatan 5.8): seluruh item pengaturan owner selesai — ringkasan akun + tautan profil, ganti password dengan notifikasi keamanan, preferensi notifikasi per jenis (keamanan selalu aktif), dan toggle privasi WhatsApp yang tersinkron dengan Profil. Terverifikasi end-to-end dengan Chromium (password lama ditolak saat login, password baru diterima, toggle bertahan setelah reload) tanpa error konsol selain respons 400 yang memang diharapkan dari percobaan password salah.
+- Registrasi dua langkah (14 Desember 2026, lihat Catatan 2.1): `/register` kini memilih role terlebih dahulu (langkah 1, dengan validasi dan indikator langkah), lalu `/register/data?role=...` mengisi data (langkah 2) dengan role terkunci dan tautan kembali via indikator langkah; tanpa role atau role=ADMIN mengalihkan kembali ke `/register`. Terverifikasi end-to-end dengan Chromium dua kali berturut-turut (termasuk urutan klik cepat Pilih → Lanjut) tanpa error konsol. Navigasi antar-langkah memakai dokumen penuh karena navigasi lunak sempat memantul kembali akibat cache redirect (teramati deterministik saat pengujian).
+- Implementasi §9.1–9.2 (14 Desember 2026, lihat Catatan 9.1–9.2): seluruh item sistem pelaporan dan penanganan laporan selesai dan terverifikasi end-to-end dengan Chromium (lapor dengan bukti, duplikat aktif ditolak, antrean & detail admin, bukti hanya dapat dibuka pelapor/admin, keputusan Selesai + catatan sampai ke pelapor sebagai status dan notifikasi); §17 kedua item laporan naik ke `[x]`.
+- Implementasi §8 Admin Dashboard (14 Desember 2026, lihat Catatan 8.1–8.4): statistik overview lengkap, manajemen pengguna (cari/filter/detail/aktivitas + suspend/aktifkan dengan alasan), moderasi properti di Monitoring (arsipkan/kembalikan dengan alasan, jejak audit), dan audit log untuk semua tindakan admin termasuk keputusan laporan §9.2. Mekanisme banding pemilik tetap `[ ]` sesuai keputusan penundaan. Terverifikasi end-to-end dengan Chromium (arsipkan → publik 404 + pemilik ternotifikasi → kembalikan → publik 200; suspend → sesi pemilik langsung tertolak → aktifkan kembali → akses pulih).
 - Implementasi §5.5 dan §5.7 (13 Desember 2026, lihat Catatan 5.5 dan 5.7): seluruh item §5.5 (unggah+pratinjau, ganti, hapus, foto utama, urutan, batas 5MB, validasi format, optimasi WebP via sharp, proteksi upload) dan §5.7 (daftar/detail/tambah/ubah/hapus penghuni, hubungkan unit, tanggal mulai/akhir, status sewa) selesai dan terverifikasi end-to-end dengan Chromium tanpa error konsol; §17 "Pemilik dapat mengelola foto kost" naik ke `[x]`.
 - Pengerjaan §13.4 (13 Desember 2026, lihat Catatan 13.4): item TypeScript error, broken import, build production, duplikasi logic, dan console error ditandai selesai; item unused component dan dead code tetap `[~]` karena komponen/query untuk Tahap 3 sengaja dipertahankan. Item terkait di §15.2 dan §17 (Technical Requirements) ikut ditandai selesai.
 - Implementasi §5.6 dan sisa §5.4 (13 Desember 2026, lihat Catatan 5.6 dan 5.4): seluruh item §5.6 selesai; pada §5.4 item harga (via kamar), pilih fasilitas, peraturan kost, dan validasi seluruh field selesai, sedangkan "informasi tambahan" tetap `[ ]` atas keputusan pemilik. §17 "Pemilik dapat mengelola informasi kamar" naik ke `[x]`. Terverifikasi end-to-end dengan Chromium sebagai owner (buat properti + fasilitas + peraturan, publikasikan, tambah kamar 3 unit dengan 2 opsi harga dan fasilitas kamar, ubah jumlah unit, set status unit, validasi DP, tampil di detail publik, hapus kamar) tanpa error konsol; data uji dihapus setelahnya.
@@ -972,7 +996,7 @@ Gunakan penanda berikut:
 
 - 18 halaman dashboard masih memakai `PlaceholderPage` (13 Desember 2026).
 - `tests/e2e` belum ada, sehingga `npm run test:e2e` belum memiliki test.
-- Build production dan typecheck sempat gagal pada audit 13 Desember 2026 pagi (missing export `parsePublicRegisterRole` + pemanggilan `propertyCardSelect()`), lalu **diperbaiki pada hari yang sama** lewat §13.4: typecheck 0 error dan build berhasil (lihat Catatan 13.4). Alur registrasi dua-langkah yang tak terhubung dihapus; `/register/data` kini 404.
+- Build production dan typecheck sempat gagal pada audit 13 Desember 2026 pagi (missing export `parsePublicRegisterRole` + pemanggilan `propertyCardSelect()`), lalu **diperbaiki pada hari yang sama** lewat §13.4: typecheck 0 error dan build berhasil (lihat Catatan 13.4). Alur registrasi dua-langkah sempat dihapus pada 13 Desember 2026 lalu dihidupkan kembali dan dihubungkan dengan benar pada 14 Desember 2026 atas permintaan pemilik (lihat Catatan 2.1): `/register` memilih role dulu, `/register/data?role=...` mengisi data dengan role terkunci.
 - Slug kost yang tidak dikenal kini merespons 404 hard karena `generateMetadata` memanggil `notFound()` sebelum shell Cache Components terkirim. Deskripsi soft-404 pada catatan verifikasi awal Desember sudah tidak berlaku.
 - Vulnerability dependency sudah diperbaiki lewat `overrides`: `cross-spawn` 7.1.2 dan `effect` 3.22.6. `npm audit --omit=dev` kini 0 (diverifikasi ulang 13 Desember 2026); sisa 7 moderate hanya pada tooling lint.
 - Rate limiting mencakup endpoint autentikasi, Server Action autentikasi (login, registrasi, reset password, permintaan email), dan API tenant (`/api/tenant/contacts`, `/api/tenant/search-history`) serta view counter. Item rate limiting pada Section 12 tetap ditandai sebagian karena penyimpanan masih in-memory per proses.

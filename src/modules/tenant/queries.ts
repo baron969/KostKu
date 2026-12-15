@@ -74,7 +74,9 @@ export async function getRecentlyViewedProperties(
  * Recommendations from the tenant's own signals: districts and boarding
  * types of favourited and viewed listings weigh most. Tenants without any
  * history get the newest published listings. Favourited and already viewed
- * listings are excluded either way.
+ * listings are excluded either way. `personalized` reports whether any
+ * scored recommendation (as opposed to the newest-listings fallback) is in
+ * the result, so callers can label the section honestly.
  */
 export async function getRecommendedProperties(userId: string, take = 3) {
   const [favorites, views] = await Promise.all([
@@ -102,12 +104,13 @@ export async function getRecommendedProperties(userId: string, take = 3) {
     ]),
   ];
   if (seedIds.length === 0 && favorites.length === 0) {
-    return prisma.property.findMany({
+    const properties = await prisma.property.findMany({
       where: { status: "PUBLISHED" },
       orderBy: { createdAt: "desc" },
       take,
       select: propertyCardSelect,
     });
+    return { properties, personalized: false };
   }
 
   const seeds = await prisma.property.findMany({
@@ -155,7 +158,7 @@ export async function getRecommendedProperties(userId: string, take = 3) {
     .slice(0, take)
     .map((entry) => entry.property);
 
-  if (scored.length >= take) return scored;
+  if (scored.length >= take) return { properties: scored, personalized: true };
 
   const fallback = await prisma.property.findMany({
     where: {
@@ -168,7 +171,10 @@ export async function getRecommendedProperties(userId: string, take = 3) {
     take: take - scored.length,
     select: propertyCardSelect,
   });
-  return [...scored, ...fallback];
+  return {
+    properties: [...scored, ...fallback],
+    personalized: scored.length > 0,
+  };
 }
 
 export async function getSearchHistory(userId: string, take = 30) {

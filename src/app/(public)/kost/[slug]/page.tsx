@@ -8,6 +8,8 @@ import { Building2, Check, MapPin } from "lucide-react";
 import { PublicShell } from "@/components/layouts/public-shell";
 import { RoofMotif } from "@/components/public/roof-motif";
 import { PropertyViewTracker } from "@/components/shared/property-view-tracker";
+import { FavoriteButton } from "@/components/public/favorite-button";
+import { ReportButton } from "@/modules/reports/components/report-button";
 import { ContactOwnerButton } from "@/components/tenant/contact-owner-button";
 import {
   BOARDING_LABEL,
@@ -28,6 +30,7 @@ import {
   getPropertyBySlug,
   getSimilarProperties,
 } from "@/modules/public/queries";
+import { getFavoritePropertyIds } from "@/modules/tenant/queries";
 
 // Detail pages block on their slug lookup. This opts the route out of
 // instant-navigation validation; Cache Components may still stream the shell,
@@ -191,10 +194,13 @@ function PropertyGallery({ property }: { property: PropertyDetailData }) {
 function PropertyDetail({
   property,
   canRecordContact,
+  initialFavorite,
 }: {
   property: PropertyDetailData;
   /** True only for signed-in tenants, whose taps the contacts API records. */
   canRecordContact: boolean;
+  /** Current favourite state, only meaningful for signed-in tenants. */
+  initialFavorite: boolean;
 }) {
   const boardingLabel =
     BOARDING_LABEL[property.boardingType] ?? property.boardingType;
@@ -454,6 +460,21 @@ function PropertyDetail({
               </ContactOwnerButton>
             ) : null}
 
+            {canRecordContact ? (
+              <FavoriteButton
+                variant="inline"
+                propertyId={property.id}
+                initialFavorite={initialFavorite}
+              />
+            ) : null}
+
+            <ReportButton
+              propertyId={property.id}
+              propertyName={property.name}
+              slug={property.slug}
+              isTenant={canRecordContact}
+            />
+
             <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
               Konfirmasikan ketersediaan dan biaya tambahan kepada pemilik
               sebelum menyewa.
@@ -490,18 +511,27 @@ export default async function PropertyDetailPage({
   }
 
   const session = await getSession();
+  const isTenant = session?.user.role === ROLES.TENANT;
   const similarProperties = await getSimilarProperties({
     id: property.id,
     districtId: property.districtId,
     boardingType: property.boardingType,
   });
+  const favoriteIds = isTenant
+    ? await getFavoritePropertyIds(session.user.id, [
+        property.id,
+        ...similarProperties.map((similar) => similar.id),
+      ])
+    : new Set<string>();
+  const initialFavorite = favoriteIds.has(property.id);
 
   return (
     <PublicShell session={Boolean(session)}>
       <PropertyViewTracker slug={property.slug} />
       <PropertyDetail
         property={property}
-        canRecordContact={session?.user.role === ROLES.TENANT}
+        canRecordContact={isTenant}
+        initialFavorite={initialFavorite}
       />
       {similarProperties.length > 0 ? (
         <section aria-labelledby="kost-serupa" className="mt-14">
@@ -518,7 +548,17 @@ export default async function PropertyDetailPage({
           <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {similarProperties.map((similar) => (
               <li key={similar.id} className="h-full">
-                <PropertyCard property={similar} />
+                <PropertyCard
+                  property={similar}
+                  favoriteSlot={
+                    isTenant ? (
+                      <FavoriteButton
+                        propertyId={similar.id}
+                        initialFavorite={favoriteIds.has(similar.id)}
+                      />
+                    ) : undefined
+                  }
+                />
               </li>
             ))}
           </ul>

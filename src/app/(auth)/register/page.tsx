@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AuthShell } from "@/components/layouts/auth-shell";
-import { RegisterForm } from "@/modules/auth/components/register-form";
+import { RoleSelectionForm } from "@/modules/auth/components/role-selection-form";
 import { getSession } from "@/lib/session";
 import { ROLE_HOME, type Role } from "@/lib/permissions";
 
@@ -24,7 +24,7 @@ export default async function RegisterPage() {
       title="Buat Akun KostKU"
       description="Pilih jenis akun sesuai kebutuhan Anda."
     >
-      <RegisterForm />
+      <RoleSelectionForm />
     </AuthShell>
   );
 }

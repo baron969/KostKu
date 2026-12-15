@@ -1,10 +1,10 @@
 "use client";
 
-import { useTransition } from "react";
+import { Fragment, useTransition } from "react";
 import Link from "next/link";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleAlert } from "lucide-react";
+import { Check, CircleAlert } from "lucide-react";
 
 import {
   registerSchema,
@@ -16,29 +16,104 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/feedback";
 import { cn } from "@/lib/cn";
+import type { PublicRegisterRole } from "@/lib/permissions";
 
-const ROLE_OPTIONS = [
-  {
-    value: "TENANT",
-    label: "Pencari Kost",
-    description: "Cari dan booking kost",
-  },
-  {
-    value: "OWNER",
-    label: "Pemilik Kost",
-    description: "Kelola properti Anda",
-  },
-] as const;
+/**
+ * Registration progress indicator. Completed steps link back to the role
+ * choice (step 1); the current step is exposed with `aria-current="step"`.
+ */
+export function RegisterSteps({ currentStep }: { currentStep: 1 | 2 }) {
+  const steps = [
+    { step: 1, label: "Pilih jenis akun", href: "/register" },
+    { step: 2, label: "Isi data Anda", href: "/register/data" },
+  ] as const;
 
-export function RegisterForm() {
+  return (
+    <ol aria-label="Langkah pendaftaran" className="flex items-center gap-2">
+      {steps.map((stepInfo, index) => {
+        const state =
+          stepInfo.step < currentStep
+            ? "done"
+            : stepInfo.step === currentStep
+              ? "current"
+              : "todo";
+        const circle = (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+              state === "todo"
+                ? "border border-border bg-surface text-muted-foreground"
+                : "bg-primary text-primary-foreground",
+            )}
+          >
+            {state === "done" ? (
+              <Check className="size-4" strokeWidth={2} />
+            ) : (
+              stepInfo.step
+            )}
+          </span>
+        );
+        const label = (
+          <span
+            className={cn(
+              "text-sm whitespace-nowrap",
+              state === "current"
+                ? "font-medium text-foreground"
+                : "text-muted-foreground",
+            )}
+          >
+            {stepInfo.label}
+          </span>
+        );
+
+        return (
+          <Fragment key={stepInfo.step}>
+            {index > 0 ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "h-px flex-1",
+                  stepInfo.step <= currentStep ? "bg-primary" : "bg-border",
+                )}
+              />
+            ) : null}
+            {state === "done" ? (
+              <Link
+                href={stepInfo.href}
+                className="flex min-h-11 items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                {circle}
+                {label}
+              </Link>
+            ) : (
+              <span
+                aria-current={state === "current" ? "step" : undefined}
+                className="flex min-h-11 items-center gap-2"
+              >
+                {circle}
+                {label}
+              </span>
+            )}
+          </Fragment>
+        );
+      })}
+    </ol>
+  );
+}
+
+/**
+ * Registration step 2. The role is locked to the step-1 choice (validated
+ * by the data page before rendering) and submitted as a form default; the
+ * server action remains the authority that assigns it.
+ */
+export function RegisterForm({ role }: { role: PublicRegisterRole }) {
   const [isPending, startTransition] = useTransition();
 
   const {
     register,
     handleSubmit,
     setError,
-    control,
-    setValue,
     formState: { errors },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
@@ -48,11 +123,9 @@ export function RegisterForm() {
       phone: "",
       password: "",
       confirmPassword: "",
-      role: "TENANT",
+      role,
     },
   });
-
-  const role = useWatch({ control, name: "role" });
 
   const onSubmit = (values: RegisterInput) => {
     startTransition(async () => {
@@ -75,6 +148,8 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+      <RegisterSteps currentStep={2} />
+
       {errors.root ? (
         <Alert
           tone="danger"
@@ -82,40 +157,6 @@ export function RegisterForm() {
           title={errors.root.message}
         />
       ) : null}
-
-      {/* Account type stays a segmented control: two options, one visible
-          choice, no menu to open. */}
-      <fieldset>
-        <legend className="mb-2 block text-sm font-medium">Daftar sebagai</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {ROLE_OPTIONS.map((option) => {
-            const selected = role === option.value;
-
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() =>
-                  setValue("role", option.value, { shouldValidate: true })
-                }
-                aria-pressed={selected}
-                className={cn(
-                  "flex min-h-14 flex-col justify-center rounded-md border px-3 py-2 text-left transition-colors duration-150",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  selected
-                    ? "border-primary bg-primary-soft text-primary-soft-foreground"
-                    : "border-border-strong bg-surface text-foreground hover:bg-accent",
-                )}
-              >
-                <span className="text-sm font-medium">{option.label}</span>
-                <span className="mt-0.5 text-xs text-muted-foreground">
-                  {option.description}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
 
       <Field label="Nama Lengkap" error={errors.name?.message} required>
         {(fieldProps) => (

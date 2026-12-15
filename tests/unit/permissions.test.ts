@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   isWithinPrefix,
   matchProtectedRoute,
+  parsePublicRegisterRole,
   PROTECTED_ROUTE_ROLES,
   ROLES,
   ROLE_HOME,
@@ -46,5 +47,20 @@ describe("protected route matrix", () => {
     expect(PROTECTED_ROUTE_ROLES.map((route) => route.roles[0]).sort()).toEqual(
       [...roles].sort(),
     );
+  });
+});
+
+describe("parsePublicRegisterRole", () => {
+  it("accepts tenant and owner choices from step 1", () => {
+    expect(parsePublicRegisterRole("TENANT")).toBe("TENANT");
+    expect(parsePublicRegisterRole("OWNER")).toBe("OWNER");
+  });
+
+  it("rejects admin and any other value", () => {
+    expect(parsePublicRegisterRole("ADMIN")).toBeNull();
+    expect(parsePublicRegisterRole("admin")).toBeNull();
+    expect(parsePublicRegisterRole("")).toBeNull();
+    expect(parsePublicRegisterRole(undefined)).toBeNull();
+    expect(parsePublicRegisterRole(null)).toBeNull();
   });
 });

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { FavoriteButton } from "@/components/public/favorite-button";
 import { PropertyCard } from "@/components/public/property-card";
 import { ROLES } from "@/lib/permissions";
 import { publicPageMetadata } from "@/lib/seo";
@@ -23,6 +24,7 @@ import {
   searchPublishedProperties,
   SEARCH_PAGE_SIZE,
 } from "@/modules/public/queries";
+import { getFavoritePropertyIds } from "@/modules/tenant/queries";
 
 export const metadata = publicPageMetadata({
   title: "Cari Kost",
@@ -373,6 +375,12 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const { properties, total, page, totalPages } = result;
   const session = await getSession();
   const canRecordSearch = session?.user.role === ROLES.TENANT;
+  const favoriteIds = canRecordSearch
+    ? await getFavoritePropertyIds(
+        session.user.id,
+        properties.map((property) => property.id),
+      )
+    : new Set<string>();
 
   if (total === 0) {
     return (
@@ -419,7 +427,18 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {properties.map((property, index) => (
           <li key={property.id} className="h-full">
-            <PropertyCard property={property} eager={index === 0} />
+            <PropertyCard
+              property={property}
+              eager={index === 0}
+              favoriteSlot={
+                canRecordSearch ? (
+                  <FavoriteButton
+                    propertyId={property.id}
+                    initialFavorite={favoriteIds.has(property.id)}
+                  />
+                ) : undefined
+              }
+            />
           </li>
         ))}
       </ul>

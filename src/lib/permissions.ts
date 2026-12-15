@@ -12,6 +12,25 @@ export const ROLES = {
 
 export type Role = UserRole;
 
+/**
+ * Roles a visitor may pick for a new account on the public registration
+ * flow. ADMIN is deliberately absent: it is only ever granted directly in
+ * the database, never through self-service registration.
+ */
+export type PublicRegisterRole = Extract<Role, "TENANT" | "OWNER">;
+
+export const PUBLIC_REGISTER_ROLES: readonly PublicRegisterRole[] = [
+  ROLES.TENANT,
+  ROLES.OWNER,
+];
+
+/** Validates the `role` query value from registration step 1. */
+export function parsePublicRegisterRole(
+  value: string | null | undefined,
+): PublicRegisterRole | null {
+  return value === ROLES.TENANT || value === ROLES.OWNER ? value : null;
+}
+
 /** Landing route per role after login. */
 export const ROLE_HOME: Record<Role, string> = {
   ADMIN: "/admin/dashboard",
